@@ -282,3 +282,4 @@ C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\obj\Debug\n
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\obj\Debug\net8.0\SLib23T1080087.WebApp.pdb
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\obj\Debug\net8.0\SLib23T1080087.WebApp.genruntimeconfig.cache
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\obj\Debug\net8.0\ref\SLib23T1080087.WebApp.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\obj\Debug\net8.0\SLib23T1080087.WebApp.sourcelink.json

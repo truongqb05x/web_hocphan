@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SLib23T1080087.DataLayer.Interfaces")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d01d3b9aadd31265a35f2d77241e4a2f4c48b1f0")]
 [assembly: System.Reflection.AssemblyProductAttribute("SLib23T1080087.DataLayer.Interfaces")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SLib23T1080087.DataLayer.Interfaces")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

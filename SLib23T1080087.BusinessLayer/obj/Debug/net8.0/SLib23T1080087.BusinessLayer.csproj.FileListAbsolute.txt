@@ -15,3 +15,4 @@ C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\refint\SLib23T1080087.BusinessLayer.dll
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.pdb
 C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\ref\SLib23T1080087.BusinessLayer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.sourcelink.json
