@@ -1,0 +1,71 @@
+@model SLib23T1080087.Models.Entities.Location
+@{
+    ViewBag.Title = "Chỉnh sửa vị trí lưu trữ";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning"><h4 class="mb-0">Chỉnh sửa vị trí lưu trữ</h4></div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="LocationId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <div class="mb-3">
+                            <label asp-for="LocationId" class="form-label">Mã</label>
+                            <input asp-for="LocationId" class="form-control" readonly />
+                        </div>
+
+        <div class="mb-3">
+            <label asp-for="LocationCode" class="form-label">Mã vị trí *</label>
+            <input asp-for="LocationCode" type="text" class="form-control" required />
+            <span asp-validation-for="LocationCode" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LocationName" class="form-label">Tên vị trí *</label>
+            <input asp-for="LocationName" type="text" class="form-control" required />
+            <span asp-validation-for="LocationName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Floor" class="form-label">Tầng</label>
+            <input asp-for="Floor" type="text" class="form-control" />
+            <span asp-validation-for="Floor" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Room" class="form-label">Phòng</label>
+            <input asp-for="Room" type="text" class="form-control" />
+            <span asp-validation-for="Room" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Shelf" class="form-label">Kệ</label>
+            <input asp-for="Shelf" type="text" class="form-control" />
+            <span asp-validation-for="Shelf" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Mô tả</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Đang hoạt động</label>
+        </div>
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            <button type="submit" class="btn btn-warning">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

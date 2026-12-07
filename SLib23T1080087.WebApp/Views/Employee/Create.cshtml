@@ -1,0 +1,63 @@
+﻿@model SLib23T1080087.Models.InputModels.EmployeeInput
+
+@{
+    ViewData["Title"] = "Thêm nhân viên";
+}
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Thêm nhân viên</h3>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="card-body">
+            <partial name="_EmployeeForm" model="Model" />
+
+            <hr />
+
+            <h5 class="mb-3">Thông tin đăng nhập</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label">
+                        Mật khẩu <span class="text-danger">*</span>
+                    </label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           minlength="8"
+                           maxlength="128"
+                           placeholder="Nhập mật khẩu" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label">
+                        Xác nhận mật khẩu <span class="text-danger">*</span>
+                    </label>
+
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           minlength="8"
+                           maxlength="128"
+                           placeholder="Nhập lại mật khẩu" />
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Lưu
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Quay lại
+            </a>
+        </div>
+    </form>
+</div>

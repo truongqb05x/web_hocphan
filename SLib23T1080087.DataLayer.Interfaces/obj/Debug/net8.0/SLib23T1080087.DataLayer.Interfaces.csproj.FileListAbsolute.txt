@@ -1,0 +1,15 @@
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.deps.json
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\bin\Debug\net8.0\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\bin\Debug\net8.0\SLib23T1080087.Models.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.csproj.AssemblyReference.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.AssemblyInfoInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.AssemblyInfo.cs
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.csproj.CoreCompileInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1.C8500AFF.Up2Date
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\refint\SLib23T1080087.DataLayer.Interfaces.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.Interfaces\obj\Debug\net8.0\ref\SLib23T1080087.DataLayer.Interfaces.dll

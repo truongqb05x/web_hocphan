@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.23" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGenerators.Mvc" Version="8.0.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SLib23T1080087.DataLayer.SQLServer\SLib23T1080087.DataLayer.SQLServer.csproj" />
+    <ProjectReference Include="..\SLib23T1080087.BusinessLayer\SLib23T1080087.BusinessLayer.csproj" />
+    <ProjectReference Include="..\SLib23T1080087.DataLayer.Interfaces\SLib23T1080087.DataLayer.Interfaces.csproj" />
+    <ProjectReference Include="..\SLib23T1080087.Models\SLib23T1080087.Models.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.BusinessLayer.deps.json
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.BusinessLayer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.BusinessLayer.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\bin\Debug\net8.0\SLib23T1080087.Models.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.csproj.AssemblyReference.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.AssemblyInfoInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.AssemblyInfo.cs
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.csproj.CoreCompileInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1.3CCE798F.Up2Date
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\refint\SLib23T1080087.BusinessLayer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\SLib23T1080087.BusinessLayer.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.BusinessLayer\obj\Debug\net8.0\ref\SLib23T1080087.BusinessLayer.dll

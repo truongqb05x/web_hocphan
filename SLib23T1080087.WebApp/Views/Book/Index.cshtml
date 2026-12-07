@@ -1,0 +1,248 @@
+﻿@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookDTO>
+
+@{
+    ViewData["Title"] = "Quản lý đầu sách";
+
+    var categories = ViewBag.Categories as IEnumerable<SLib23T1080087.Models.Entities.Category>
+                     ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Category>();
+
+    var authors = ViewBag.Authors as IEnumerable<SLib23T1080087.Models.Entities.Author>
+                  ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Author>();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3>Quản lý đầu sách</h3>
+            <p class="text-muted mb-0">Danh sách và thông tin các đầu sách trong thư viện</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm đầu sách
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <input name="keyword"
+                               value="@ViewBag.Keyword"
+                               class="form-control"
+                               placeholder="Tìm theo nhan đề chính hoặc phụ..." />
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="categoryId" class="form-select">
+                            <option value="">-- Tất cả thể loại --</option>
+                            @foreach (var item in categories)
+                            {
+                                if (ViewBag.CategoryId != null &&
+                                (int)ViewBag.CategoryId == item.CategoryId)
+                                {
+                                    <option value="@item.CategoryId" selected>
+                                        @item.CategoryName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.CategoryId">
+                                        @item.CategoryName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="authorId" class="form-select">
+                            <option value="">-- Tất cả tác giả --</option>
+                            @foreach (var item in authors)
+                            {
+                                if (ViewBag.AuthorId != null &&
+                                (int)ViewBag.AuthorId == item.AuthorId)
+                                {
+                                    <option value="@item.AuthorId" selected>
+                                        @item.AuthorName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.AuthorId">
+                                        @item.AuthorName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="isActive" class="form-select">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            <option value="true"
+                                    selected="@(ViewBag.IsActive is bool active1 && active1)">
+                                Đang sử dụng
+                            </option>
+                            <option value="false"
+                                    selected="@(ViewBag.IsActive is bool active2 && !active2)">
+                                Ngừng sử dụng
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+
+                    <div class="col-md-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                            Làm mới
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã</th>
+                        <th>ISBN</th>
+                        <th>Nhan đề chính</th>
+                        <th>Nhan đề phụ</th>
+                        <th>Tác giả</th>
+                        <th>Thể loại</th>
+                        <th>Nhà xuất bản</th>
+                        <th>Năm XB</th>
+                        <th>Trạng thái</th>
+                        <th style="width: 130px">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">
+                                Không tìm thấy đầu sách nào.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var book in Model.Items)
+                        {
+                            <tr>
+                                <td>@book.BookId</td>
+                                <td>@book.ISBN</td>
+                                <td>
+                                    <strong>@book.Title</strong>
+                                </td>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(book.Subtitle))
+                                    {
+                                        @book.Subtitle
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Không có</span>
+                                    }
+                                </td>
+                                <td>@string.Join(", ", book.AuthorNames)</td>
+                                <td>@string.Join(", ", book.CategoryNames)</td>
+                                <td>@book.PublisherName</td>
+                                <td>@book.PublicationYear</td>
+                                <td>
+                                    @if (book.IsActive)
+                                    {
+                                        <span class="badge bg-success">Đang sử dụng</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Ngừng sử dụng</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@book.BookId"
+                                       class="btn btn-sm btn-warning"
+                                       title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@book.BookId"
+                                       class="btn btn-sm btn-danger"
+                                       title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span>
+                Tổng số: <strong>@Model.TotalItems</strong> đầu sách
+            </span>
+
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page - 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-keyword="@ViewBag.Keyword"
+                           asp-route-categoryId="@ViewBag.CategoryId"
+                           asp-route-authorId="@ViewBag.AuthorId"
+                           asp-route-isActive="@ViewBag.IsActive">
+                            Trước
+                        </a>
+                    </li>
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            @Model.Page / @Model.TotalPages
+                        </span>
+                    </li>
+
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page + 1)"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-keyword="@ViewBag.Keyword"
+                           asp-route-categoryId="@ViewBag.CategoryId"
+                           asp-route-authorId="@ViewBag.AuthorId"
+                           asp-route-isActive="@ViewBag.IsActive">
+                            Sau
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>

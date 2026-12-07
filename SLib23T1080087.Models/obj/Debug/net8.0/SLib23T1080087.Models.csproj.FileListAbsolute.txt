@@ -1,0 +1,11 @@
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\bin\Debug\net8.0\SLib23T1080087.Models.deps.json
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\bin\Debug\net8.0\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\bin\Debug\net8.0\SLib23T1080087.Models.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.AssemblyInfoInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.AssemblyInfo.cs
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.csproj.CoreCompileInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\refint\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\SLib23T1080087.Models.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.Models\obj\Debug\net8.0\ref\SLib23T1080087.Models.dll

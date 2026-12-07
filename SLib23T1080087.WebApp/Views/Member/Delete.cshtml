@@ -1,0 +1,51 @@
+﻿@model SLib23T1080087.Models.Entities.Member
+
+@{
+    ViewBag.Title = "Xóa độc giả";
+}
+
+<div class="container mt-4">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4>Xác nhận xóa độc giả</h4>
+        </div>
+
+        <div class="card-body">
+            <p>Bạn có chắc chắn muốn xóa độc giả sau?</p>
+
+            <dl class="row">
+                <dt class="col-sm-3">Mã thẻ</dt>
+                <dd class="col-sm-9">@Model.MemberCode</dd>
+
+                <dt class="col-sm-3">Họ tên</dt>
+                <dd class="col-sm-9">@Model.FullName</dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Số điện thoại</dt>
+                <dd class="col-sm-9">@Model.Phone</dd>
+            </dl>
+
+            <div class="alert alert-warning">
+                Lưu ý: Không thể xóa độc giả đã phát sinh phiếu mượn.
+            </div>
+
+            <form asp-action="DeleteConfirmed" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="memberId"
+                       value="@Model.MemberId" />
+
+                <button type="submit" class="btn btn-danger">
+                    Xác nhận xóa
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Hủy
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,264 @@
+﻿@using SLib23T1080087.Models.Constants
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.EmployeeDTO>
+
+@{
+    ViewData["Title"] = "Quản lý nhân viên";
+    var roles = ViewBag.Roles as string[] ?? Array.Empty<string>();
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách nhân viên</h3>
+
+        <div class="card-tools">
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Thêm nhân viên
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form asp-action="Index" method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text"
+                       name="keyword"
+                       value="@ViewBag.Keyword"
+                       class="form-control"
+                       placeholder="Tìm theo họ và tên..." />
+            </div>
+
+            <div class="col-md-2">
+                <select name="role" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    @foreach (var role in roles)
+                    {
+                        if ((string?)ViewBag.Role == role)
+                        {
+                            <option value="@role" selected>
+                                @(role == Constant.EMPLOYEEROLE_ROLE_ADMIN
+                                                        ? "Quản trị viên"
+                                                        : "Nhân viên")
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@role">
+                                @(role == Constant.EMPLOYEEROLE_ROLE_ADMIN
+                                                        ? "Quản trị viên"
+                                                        : "Nhân viên")
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select name="isWorking" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+
+                    @if (ViewBag.IsWorking is bool working && working)
+                    {
+                        <option value="true" selected>Đang làm việc</option>
+                    }
+                    else
+                    {
+                        <option value="true">Đang làm việc</option>
+                    }
+
+                    @if (ViewBag.IsWorking is bool notWorking && !notWorking)
+                    {
+                        <option value="false" selected>Ngừng làm việc</option>
+                    }
+                    else
+                    {
+                        <option value="false">Ngừng làm việc</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select name="pageSize" class="form-select">
+                    @foreach (var size in new[] { 10, 20, 50, 100 })
+                    {
+                        if ((int)ViewBag.PageSize == size)
+                        {
+                            <option value="@size" selected>@size / trang</option>
+                        }
+                        else
+                        {
+                            <option value="@size">@size / trang</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Tìm kiếm
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px">ID</th>
+                        <th>Họ và tên</th>
+                        <th>Ngày sinh</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Địa chỉ</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th style="width: 130px">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var employee in Model.Items)
+                        {
+                            <tr>
+                                <td>@employee.EmployeeId</td>
+
+                                <td>
+                                    @employee.LastName @employee.FirstName
+                                </td>
+
+                                <td>
+                                    @(employee.DateOfBirth?.ToString("dd/MM/yyyy") ?? "—")
+                                </td>
+
+                                <td>@employee.Email</td>
+
+                                <td>@(employee.Phone ?? "—")</td>
+
+                                <td>@(employee.Address ?? "—")</td>
+
+                                <td>
+                                    @foreach (var role in employee.Roles)
+                                    {
+                                        <span class="badge @(role == "Admin" ? "text-bg-primary" : "text-bg-info") me-1">
+                                            @(role == "Admin" ? "Quản trị viên" : "Nhân viên")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (employee.IsWorking)
+                                    {
+                                        <span class="badge text-bg-success">
+                                            Đang làm việc
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">
+                                            Ngừng làm việc
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@employee.EmployeeId"
+                                       class="btn btn-warning btn-sm"
+                                       title="Cập nhật">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@employee.EmployeeId"
+                                       class="btn btn-danger btn-sm"
+                                       title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                Không tìm thấy nhân viên.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 0)
+        {
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    Hiển thị @Model.Items.Count() / @Model.TotalItems nhân viên
+                </div>
+
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-keyword="@ViewBag.Keyword"
+                               asp-route-role="@ViewBag.Role"
+                               asp-route-isWorking="@ViewBag.IsWorking"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-pageSize="@ViewBag.PageSize">
+                                Trước
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-keyword="@ViewBag.Keyword"
+                                   asp-route-role="@ViewBag.Role"
+                                   asp-route-isWorking="@ViewBag.IsWorking"
+                                   asp-route-page="@i"
+                                   asp-route-pageSize="@ViewBag.PageSize">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-keyword="@ViewBag.Keyword"
+                               asp-route-role="@ViewBag.Role"
+                               asp-route-isWorking="@ViewBag.IsWorking"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-pageSize="@ViewBag.PageSize">
+                                Sau
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>

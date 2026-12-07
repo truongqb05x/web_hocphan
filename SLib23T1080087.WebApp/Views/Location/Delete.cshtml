@@ -1,0 +1,30 @@
+@model SLib23T1080087.Models.Entities.Location
+@{
+    ViewBag.Title = "Xóa vị trí lưu trữ";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white"><h4 class="mb-0">Xác nhận xóa vị trí lưu trữ</h4></div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        Bạn có chắc chắn muốn xóa vị trí lưu trữ này không?
+                    </div>
+                    <dl class="row">
+                        <dt class="col-sm-4">Mã</dt><dd class="col-sm-8">@Model.LocationId</dd><dt class="col-sm-4">Mã vị trí</dt><dd class="col-sm-8">@Model.LocationCode</dd><dt class="col-sm-4">Tên vị trí</dt><dd class="col-sm-8">@Model.LocationName</dd><dt class="col-sm-4">Tầng</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Floor) ? "—" : Model.Floor)</dd><dt class="col-sm-4">Phòng</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Room) ? "—" : Model.Room)</dd><dt class="col-sm-4">Kệ</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Shelf) ? "—" : Model.Shelf)</dd><dt class="col-sm-4">Mô tả</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd><dt class="col-sm-4">Đang hoạt động</dt><dd class="col-sm-8">@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+                    </dl>
+                    <form asp-action="DeleteConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="LocationId" value="@Model.LocationId" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

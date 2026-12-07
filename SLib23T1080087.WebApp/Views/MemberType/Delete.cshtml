@@ -1,0 +1,30 @@
+@model SLib23T1080087.Models.Entities.MemberType
+@{
+    ViewBag.Title = "Xóa loại độc giả";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white"><h4 class="mb-0">Xác nhận xóa loại độc giả</h4></div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        Bạn có chắc chắn muốn xóa loại độc giả này không?
+                    </div>
+                    <dl class="row">
+                        <dt class="col-sm-4">Mã</dt><dd class="col-sm-8">@Model.MemberTypeId</dd><dt class="col-sm-4">Tên loại độc giả</dt><dd class="col-sm-8">@Model.TypeName</dd><dt class="col-sm-4">Số lượt mượn đang hoạt động tối đa</dt><dd class="col-sm-8">@Model.MaxActiveLoans</dd><dt class="col-sm-4">Số ngày mượn</dt><dd class="col-sm-8">@Model.LoanPeriodDays</dd><dt class="col-sm-4">Số lần gia hạn tối đa</dt><dd class="col-sm-8">@Model.MaxRenewals</dd><dt class="col-sm-4">Đang hoạt động</dt><dd class="col-sm-8">@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+                    </dl>
+                    <form asp-action="DeleteConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="MemberTypeId" value="@Model.MemberTypeId" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

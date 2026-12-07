@@ -1,0 +1,206 @@
+﻿@model IEnumerable<SLib23T1080087.Models.Entities.Author>
+
+@{
+    ViewBag.Title = "Quản lý tác giả";
+}
+
+<div class="container mt-4">
+
+    <!-- Tiêu đề và thông báo -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Quản lý tác giả</h2>
+
+        <a asp-controller="Author"
+           asp-action="Create"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Thêm tác giả
+        </a>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Đóng"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Đóng"></button>
+        </div>
+    }
+
+    <!-- Tìm kiếm -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-controller="Author"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+
+                            <input type="text"
+                                   name="keyword"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   placeholder="Nhập tên tác giả cần tìm..." />
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-search"></i>
+                                Tìm kiếm
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-auto mt-2 mt-md-0">
+                        @if (!string.IsNullOrWhiteSpace(ViewBag.Keyword as string))
+                        {
+                            <a asp-controller="Author"
+                               asp-action="Index"
+                               class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i>
+                                Xóa tìm kiếm
+                            </a>
+                        }
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách tác giả -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                Danh sách tác giả
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mã tác giả</th>
+                            <th>Tên tác giả</th>
+                            <th>Tiểu sử</th>
+                            <th>Ngày sinh</th>
+                            <th>Ngày mất</th>
+                            <th>Trạng thái</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var author in Model)
+                            {
+                                <tr>
+                                    <td>@author.AuthorId</td>
+
+                                    <td>@author.AuthorName</td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(author.Biography)
+                                                                        ? "Chưa có"
+                                                                        : author.Biography)
+                            </td>
+
+                                    <td>
+                                        @(author.BirthDate?.ToString("dd/MM/yyyy") ?? "—")
+                                    </td>
+
+                                    <td>
+                                        @(author.DeathDate?.ToString("dd/MM/yyyy") ?? "—")
+                                    </td>
+
+                                    <td>
+                                @if (author.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Đang hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Ngừng hoạt động
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-controller="Author"
+                                               asp-action="Edit"
+                                               asp-route-id="@author.AuthorId"
+                                               class="btn btn-warning">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Sửa
+                                            </a>
+
+                                            <a asp-controller="Author"
+                                               asp-action="Delete"
+                                               asp-route-id="@author.AuthorId"
+                                               class="btn btn-info">
+                                                <i class="bi bi-trash"></i>
+                                                Xóa
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    @if (!string.IsNullOrWhiteSpace(ViewBag.Keyword as string))
+                                    {
+                                        <span>
+                                            Không tìm thấy tác giả có tên:
+                                            <strong>@ViewBag.Keyword</strong>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>Chưa có dữ liệu tác giả.</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <span class="text-muted">
+                Số lượng tác giả:
+                <strong>@(Model?.Count() ?? 0)</strong>
+            </span>
+        </div>
+    </div>
+
+</div>

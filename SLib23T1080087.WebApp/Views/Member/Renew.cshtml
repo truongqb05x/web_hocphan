@@ -1,0 +1,59 @@
+﻿@model SLib23T1080087.Models.InputModels.MemberRenewInput
+
+@{
+    ViewBag.Title = "Gia hạn thẻ độc giả";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h4>Gia hạn thẻ độc giả</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <p>
+                <strong>Mã thẻ:</strong> @ViewBag.MemberCode
+            </p>
+
+            <p>
+                <strong>Họ tên:</strong> @ViewBag.MemberName
+            </p>
+
+            <p>
+                <strong>Ngày hết hạn hiện tại:</strong>
+                @(ViewBag.CurrentExpiredAt == null
+                                ? "Chưa xác định"
+                                : ((DateTime)ViewBag.CurrentExpiredAt).ToString("dd/MM/yyyy"))
+            </p>
+
+            <form asp-action="Renew" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="MemberId" />
+
+                <div class="mb-3">
+                    <label asp-for="NewExpiredAt" class="form-label">
+                        Ngày hết hạn mới
+                    </label>
+
+                    <input asp-for="NewExpiredAt"
+                           type="date"
+                           class="form-control"
+                           required />
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Xác nhận gia hạn
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Quay lại
+                </a>
+            </form>
+
+        </div>
+    </div>
+</div>

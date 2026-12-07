@@ -1,0 +1,29 @@
+﻿@model SLib23T1080087.Models.InputModels.BookInput
+
+@{
+    ViewData["Title"] = "Thêm đầu sách";
+}
+
+<div class="container-fluid">
+    <h3 class="mb-3">Thêm đầu sách</h3>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <partial name="_BookForm" model="Model" />
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Lưu đầu sách
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

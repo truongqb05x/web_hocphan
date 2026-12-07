@@ -1,0 +1,30 @@
+@model SLib23T1080087.Models.Entities.Language
+@{
+    ViewBag.Title = "Xóa ngôn ngữ";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white"><h4 class="mb-0">Xác nhận xóa ngôn ngữ</h4></div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        Bạn có chắc chắn muốn xóa ngôn ngữ này không?
+                    </div>
+                    <dl class="row">
+                        <dt class="col-sm-4">Mã</dt><dd class="col-sm-8">@Model.LanguageId</dd><dt class="col-sm-4">Mã ngôn ngữ</dt><dd class="col-sm-8">@Model.LanguageCode</dd><dt class="col-sm-4">Tên ngôn ngữ</dt><dd class="col-sm-8">@Model.LanguageName</dd><dt class="col-sm-4">Đang hoạt động</dt><dd class="col-sm-8">@(Model.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</dd>
+                    </dl>
+                    <form asp-action="DeleteConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="LanguageId" value="@Model.LanguageId" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+                            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.deps.json
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.Models.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.DataLayer.Interfaces.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\bin\Debug\net8.0\SLib23T1080087.Models.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.csproj.AssemblyReference.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.AssemblyInfoInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.AssemblyInfo.cs
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.csproj.CoreCompileInputs.cache
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1.9A97DB63.Up2Date
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\refint\SLib23T1080087.DataLayer.SQLServer.dll
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\SLib23T1080087.DataLayer.SQLServer.pdb
+C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.DataLayer.SQLServer\obj\Debug\net8.0\ref\SLib23T1080087.DataLayer.SQLServer.dll

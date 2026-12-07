@@ -1,0 +1,75 @@
+﻿@model SLib23T1080087.Models.DTOs.BookCopyDeleteInfo
+
+@{
+    ViewData["Title"] = "Xóa bản sao sách";
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Xác nhận xóa bản sao sách</h3>
+        </div>
+
+        <div class="card-body">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <dl class="row">
+                <dt class="col-sm-3">Mã bản sao</dt>
+                <dd class="col-sm-9">@Model.BookCopyId</dd>
+
+                <dt class="col-sm-3">Mã vạch</dt>
+                <dd class="col-sm-9">@Model.Barcode</dd>
+
+                <dt class="col-sm-3">Đầu sách</dt>
+                <dd class="col-sm-9">@Model.BookTitle</dd>
+
+                <dt class="col-sm-3">Lịch sử mượn</dt>
+                <dd class="col-sm-9">@Model.LoanItemCount lượt</dd>
+
+                <dt class="col-sm-3">Đang được mượn</dt>
+                <dd class="col-sm-9">@Model.ActiveLoanCount lượt</dd>
+            </dl>
+
+            @if (Model.CanDelete)
+            {
+                <div class="alert alert-warning">
+                    Bạn có chắc chắn muốn xóa bản sao này không?
+                    Thao tác này không thể hoàn tác.
+                </div>
+
+                <form asp-action="DeleteConfirmed" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="bookCopyId"
+                           value="@Model.BookCopyId" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Xác nhận xóa
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Hủy
+                    </a>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <strong>Không thể xóa bản sao này.</strong>
+                    Bản sao đã có lịch sử mượn nên cần được giữ lại
+                    để bảo toàn dữ liệu thư viện.
+                </div>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Quay lại danh sách
+                </a>
+            }
+        </div>
+    </div>
+</div>

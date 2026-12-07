@@ -1,0 +1,62 @@
+﻿@model SLib23T1080087.Models.DTOs.EmployeeDeleteInfo
+
+@{
+    ViewData["Title"] = "Xóa nhân viên";
+}
+
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Xác nhận xóa nhân viên</h3>
+    </div>
+
+    <div class="card-body">
+        <p>Bạn có chắc chắn muốn xóa nhân viên sau?</p>
+
+        <dl class="row">
+            <dt class="col-sm-3">Mã nhân viên</dt>
+            <dd class="col-sm-9">@Model.EmployeeId</dd>
+
+            <dt class="col-sm-3">Họ và tên</dt>
+            <dd class="col-sm-9">@Model.FullName</dd>
+
+            <dt class="col-sm-3">Số lượt được tham chiếu</dt>
+            <dd class="col-sm-9">@Model.LoanCount</dd>
+        </dl>
+
+        @if (Model.CanDelete)
+        {
+            <div class="alert alert-warning">
+                Nhân viên chưa được sử dụng trong bảng Loans.
+                Bạn có thể xóa nhân viên này.
+            </div>
+
+            <form asp-action="DeleteConfirmed" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="employeeId"
+                       value="@Model.EmployeeId" />
+
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Bạn chắc chắn muốn xóa nhân viên này?')">
+                    <i class="bi bi-trash"></i> Xác nhận xóa
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Hủy
+                </a>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Không thể xóa nhân viên này vì đang được tham chiếu
+                bởi @Model.LoanCount bản ghi trong bảng Loans.
+            </div>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Quay lại
+            </a>
+        }
+    </div>
+</div>

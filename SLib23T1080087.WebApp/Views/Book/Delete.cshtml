@@ -1,0 +1,102 @@
+﻿@model SLib23T1080087.Models.DTOs.BookDeleteInfo
+
+@{
+    ViewData["Title"] = "Xóa đầu sách";
+}
+
+<div class="container-fluid">
+    <h3 class="mb-3">Xác nhận xóa đầu sách</h3>
+
+    <div class="card">
+        <div class="card-body">
+            <h5>@Model.Title</h5>
+
+            <p>Mã đầu sách: @Model.BookId</p>
+
+            <hr />
+
+            <p>
+                Số tác giả liên kết:
+                <strong>@Model.AuthorCount</strong>
+            </p>
+
+            <p>
+                Số thể loại liên kết:
+                <strong>@Model.CategoryCount</strong>
+            </p>
+
+            <p>
+                Số bản sao hiện có:
+                <strong>@Model.CopyCount</strong>
+            </p>
+
+            @if (!Model.CanDelete)
+            {
+                <div class="alert alert-danger">
+                    <strong>Không thể xóa đầu sách này.</strong>
+                    Đầu sách vẫn còn @Model.CopyCount bản sao trong thư viện.
+                    Hãy xử lý các bản sao trước khi xóa đầu sách.
+                </div>
+            }
+            else if (Model.HasRelations)
+            {
+                <div class="alert alert-warning">
+                    Đầu sách đang có liên kết với
+                    @Model.AuthorCount tác giả và
+                    @Model.CategoryCount thể loại.
+
+                    Nếu tiếp tục, các liên kết trong
+                    BookAuthors và BookCategories sẽ bị xóa.
+                </div>
+
+                <form asp-action="DeleteConfirmed" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="bookId" value="@Model.BookId" />
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="confirmRelations"
+                               value="true"
+                               id="confirmRelations"
+                               required />
+
+                        <label class="form-check-label" for="confirmRelations">
+                            Tôi xác nhận xóa đầu sách và các liên kết liên quan.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger">
+                        Xác nhận xóa
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Hủy
+                    </a>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Đầu sách không có bản sao hoặc liên kết tác giả, thể loại.
+                    Bạn có thể xóa đầu sách này.
+                </div>
+
+                <form asp-action="DeleteConfirmed" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="bookId" value="@Model.BookId" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Xác nhận xóa
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Hủy
+                    </a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,397 @@
+﻿```cshtml
+@model SLib23T1080087.Models.InputModels.LoginInput
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - SLib</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #eaf2ff 0%, #f5f7fb 50%, #e8efff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 590px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #fff;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(31, 55, 90, .12);
+        }
+
+        .login-banner {
+            background: linear-gradient(145deg, #173b70, #2463a8);
+            color: white;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .login-banner::before,
+            .login-banner::after {
+                content: "";
+                position: absolute;
+                border: 1px solid rgba(255,255,255,.12);
+                border-radius: 50%;
+            }
+
+            .login-banner::before {
+                width: 380px;
+                height: 380px;
+                right: -150px;
+                top: -100px;
+            }
+
+            .login-banner::after {
+                width: 300px;
+                height: 300px;
+                left: -150px;
+                bottom: -100px;
+            }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: rgba(255,255,255,.16);
+            font-size: 25px;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 1;
+        }
+
+            .banner-content h1 {
+                font-size: 36px;
+                line-height: 1.3;
+                font-weight: 700;
+                margin-bottom: 18px;
+            }
+
+            .banner-content p {
+                color: rgba(255,255,255,.78);
+                font-size: 15px;
+                line-height: 1.8;
+                max-width: 360px;
+            }
+
+        .banner-footer {
+            position: relative;
+            z-index: 1;
+            color: rgba(255,255,255,.65);
+            font-size: 13px;
+        }
+
+        .login-form-panel {
+            padding: 55px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-heading h2 {
+            color: #1c2d45;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .form-heading p {
+            color: #8491a5;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            color: #34445c;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+            .input-group-custom .form-control {
+                height: 50px;
+                border: 1px solid #dce3ed;
+                border-radius: 10px !important;
+                padding-left: 45px;
+                font-size: 14px;
+                box-shadow: none;
+            }
+
+                .input-group-custom .form-control:focus {
+                    border-color: #3978c8;
+                    box-shadow: 0 0 0 3px rgba(57,120,200,.10);
+                }
+
+        .input-icon {
+            position: absolute;
+            z-index: 5;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #98a6ba;
+        }
+
+        .password-toggle {
+            position: absolute;
+            z-index: 5;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #8795a8;
+            cursor: pointer;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 2px 0 26px;
+            font-size: 13px;
+        }
+
+        .form-check-input:checked {
+            background-color: #2463a8;
+            border-color: #2463a8;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #205b9f, #347bc5);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .btn-login:hover {
+                background: linear-gradient(90deg, #17477f, #2869ad);
+                box-shadow: 0 7px 18px rgba(36,99,168,.22);
+                transform: translateY(-1px);
+            }
+
+        .login-footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #9aa5b5;
+            font-size: 12px;
+        }
+
+        .alert-login {
+            border-radius: 10px;
+            font-size: 13px;
+            padding: 12px 14px;
+        }
+
+        @@media (max-width: 768px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 460px;
+                min-height: auto;
+            }
+
+            .login-banner {
+                padding: 25px 30px;
+            }
+
+            .banner-content {
+                display: none;
+            }
+
+            .banner-footer {
+                display: none;
+            }
+
+            .login-form-panel {
+                padding: 38px 30px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrapper">
+
+        <!-- Phần giới thiệu -->
+        <div class="login-banner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+                <span>SLib</span>
+            </div>
+
+            <div class="banner-content">
+                <h1>Chào mừng đến với<br />thư viện SLib</h1>
+                <p>
+                    Hệ thống quản lý thư viện giúp quản lý sách,
+                    bản sao sách, độc giả và hoạt động mượn trả
+                    một cách thuận tiện và hiệu quả.
+                </p>
+            </div>
+
+            <div class="banner-footer">
+                © @DateTime.Now.Year SLib - Library Management System
+            </div>
+        </div>
+
+        <!-- Phần đăng nhập -->
+        <div class="login-form-panel">
+
+            <div class="form-heading">
+                <h2>Đăng nhập</h2>
+                <p>Vui lòng nhập thông tin tài khoản của bạn để tiếp tục.</p>
+            </div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger alert-login" role="alert">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    @ViewBag.Error
+                </div>
+            }
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  asp-route-returnUrl="@ViewBag.ReturnUrl"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Địa chỉ Email</label>
+
+                    <div class="input-group-custom">
+                        <i class="bi bi-envelope input-icon"></i>
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control"
+                               placeholder="Nhập địa chỉ email"
+                               autocomplete="username" />
+                    </div>
+
+                    <span asp-validation-for="Email"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">Mật khẩu</label>
+
+                    <div class="input-group-custom">
+                        <i class="bi bi-lock input-icon"></i>
+
+                        <input asp-for="Password"
+                               type="password"
+                               id="passwordInput"
+                               class="form-control"
+                               placeholder="Nhập mật khẩu"
+                               autocomplete="current-password"
+                               style="padding-right: 45px;" />
+
+                        <button type="button"
+                                class="password-toggle"
+                                onclick="togglePassword()">
+                            <i class="bi bi-eye" id="passwordIcon"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="remember-row">
+                    <div class="form-check">
+                        <input asp-for="RememberMe"
+                               class="form-check-input" />
+                        <label asp-for="RememberMe"
+                               class="form-check-label text-secondary">
+                            Ghi nhớ đăng nhập
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Đăng nhập
+                </button>
+            </form>
+
+            <div class="login-footer">
+                Hệ thống quản lý thư viện SLib
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById("passwordInput");
+            const passwordIcon = document.getElementById("passwordIcon");
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                passwordIcon.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                passwordIcon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+    </script>
+</body>
+</html>
+```

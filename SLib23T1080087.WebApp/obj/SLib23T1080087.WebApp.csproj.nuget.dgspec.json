@@ -1,0 +1,441 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.WebApp\\SLib23T1080087.WebApp.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\SLib23T1080087.BusinessLayer.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\SLib23T1080087.BusinessLayer.csproj",
+        "projectName": "SLib23T1080087.BusinessLayer",
+        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\SLib23T1080087.BusinessLayer.csproj",
+        "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj"
+              },
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Microsoft.Extensions.Identity.Core": {
+              "target": "Package",
+              "version": "[11.0.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj",
+        "projectName": "SLib23T1080087.DataLayer.Interfaces",
+        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj",
+        "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
+        "projectName": "SLib23T1080087.DataLayer.SQLServer",
+        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
+        "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj"
+              },
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Dapper": {
+              "target": "Package",
+              "version": "[2.1.89, )"
+            },
+            "Microsoft.Data.SqlClient": {
+              "target": "Package",
+              "version": "[7.1.1, )"
+            },
+            "Microsoft.Extensions.Configuration.Abstractions": {
+              "target": "Package",
+              "version": "[10.0.13, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
+        "projectName": "SLib23T1080087.Models",
+        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
+        "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.WebApp\\SLib23T1080087.WebApp.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.WebApp\\SLib23T1080087.WebApp.csproj",
+        "projectName": "SLib23T1080087.WebApp",
+        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.WebApp\\SLib23T1080087.WebApp.csproj",
+        "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.WebApp\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\SLib23T1080087.BusinessLayer.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.BusinessLayer\\SLib23T1080087.BusinessLayer.csproj"
+              },
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj"
+              },
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj"
+              },
+              "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+                "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Microsoft.VisualStudio.Web.CodeGeneration.Design": {
+              "target": "Package",
+              "version": "[8.0.23, )"
+            },
+            "Microsoft.VisualStudio.Web.CodeGenerators.Mvc": {
+              "target": "Package",
+              "version": "[8.0.23, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.17, 8.0.17]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.AspNetCore.App": {
+              "privateAssets": "none"
+            },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

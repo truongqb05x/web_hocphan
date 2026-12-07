@@ -1,0 +1,131 @@
+﻿@model SLib23T1080087.Models.InputModels.BookInput
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    var authors = ViewBag.Authors as IEnumerable<SLib23T1080087.Models.Entities.Author>
+                  ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Author>();
+
+    var categories = ViewBag.Categories as IEnumerable<SLib23T1080087.Models.Entities.Category>
+                     ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Category>();
+
+    var publishers = ViewBag.Publishers as IEnumerable<SLib23T1080087.Models.Entities.Publisher>
+                     ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Publisher>();
+
+    var languages = ViewBag.Languages as IEnumerable<SLib23T1080087.Models.Entities.Language>
+                    ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Language>();
+}
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ErrorMessage
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="form-label">Nhan đề chính *</label>
+        <input asp-for="Title" class="form-control" maxlength="300" required />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Subtitle" class="form-label">Nhan đề phụ</label>
+        <input asp-for="Subtitle" class="form-control" maxlength="300" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ISBN" class="form-label">ISBN</label>
+        <input asp-for="ISBN" class="form-control" maxlength="20" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PublisherId" class="form-label">Nhà xuất bản</label>
+        <select asp-for="PublisherId" class="form-select">
+            <option value="">-- Chọn nhà xuất bản --</option>
+            @foreach (var item in publishers)
+            {
+                <option value="@item.PublisherId">@item.PublisherName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="LanguageId" class="form-label">Ngôn ngữ</label>
+        <select asp-for="LanguageId" class="form-select">
+            <option value="">-- Chọn ngôn ngữ --</option>
+            @foreach (var item in languages)
+            {
+                <option value="@item.LanguageId">@item.LanguageName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PublicationYear" class="form-label">Năm xuất bản</label>
+        <input asp-for="PublicationYear" type="number"
+               min="1000" max="9999" class="form-control" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Edition" class="form-label">Lần xuất bản</label>
+        <input asp-for="Edition" class="form-control" maxlength="50" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PageCount" class="form-label">Số trang</label>
+        <input asp-for="PageCount" type="number"
+               min="1" class="form-control" />
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Tác giả</label>
+        <select asp-for="AuthorIds"
+                class="form-select"
+                multiple
+                size="6">
+            @foreach (var item in authors)
+            {
+                <option value="@item.AuthorId">@item.AuthorName</option>
+            }
+        </select>
+        <small class="text-muted">
+            Giữ Ctrl để chọn nhiều tác giả.
+        </small>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Thể loại</label>
+        <select asp-for="CategoryIds"
+                class="form-select"
+                multiple
+                size="6">
+            @foreach (var item in categories)
+            {
+                <option value="@item.CategoryId">@item.CategoryName</option>
+            }
+        </select>
+        <small class="text-muted">
+            Giữ Ctrl để chọn nhiều thể loại.
+        </small>
+    </div>
+
+    <div class="col-md-12">
+        <label asp-for="CoverImagePath" class="form-label">Đường dẫn ảnh bìa</label>
+        <input asp-for="CoverImagePath" class="form-control" maxlength="500" />
+    </div>
+
+    <div class="col-md-12">
+        <label asp-for="Description" class="form-label">Mô tả</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    </div>
+
+    <div class="col-md-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">
+                Đang sử dụng
+            </label>
+        </div>
+    </div>
+</div>

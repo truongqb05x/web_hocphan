@@ -1,0 +1,113 @@
+@model IEnumerable<SLib23T1080087.Models.Entities.Location>
+    @{
+        ViewBag.Title = "Quản lý vị trí lưu trữ";
+    }
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Quản lý vị trí lưu trữ</h2>
+            <a asp-action="Create" class="btn btn-primary">Thêm mới</a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+    <!-- Tìm kiếm vị trí -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-controller="Location"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+                            <input type="text"
+                                   name="keyword"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   placeholder="Nhập mã hoặc tên vị trí cần tìm..." />
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i>
+                                Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-auto mt-2 mt-md-0">
+                        @if (!string.IsNullOrWhiteSpace(ViewBag.Keyword as string))
+                        {
+                            <a asp-controller="Location"
+                               asp-action="Index"
+                               class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i>
+                                Xóa tìm kiếm
+                            </a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã</th>
+<th>Mã vị trí</th>
+<th>Tên vị trí</th>
+<th>Tầng</th>
+<th>Phòng</th>
+<th>Kệ</th>
+<th>Mô tả</th>
+<th>Đang hoạt động</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.LocationId</td>
+<td>@item.LocationCode</td>
+<td>@item.LocationName</td>
+<td>@(string.IsNullOrWhiteSpace(item.Floor) ? "—" : item.Floor)</td>
+<td>@(string.IsNullOrWhiteSpace(item.Room) ? "—" : item.Room)</td>
+<td>@(string.IsNullOrWhiteSpace(item.Shelf) ? "—" : item.Shelf)</td>
+<td>@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</td>
+<td>@(item.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</td>
+                            <td class="text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@item.LocationId" class="btn btn-sm btn-warning">Sửa</a>
+                                <a asp-action="Delete" asp-route-id="@item.LocationId" class="btn btn-sm btn-danger">Xóa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="100%" class="text-center text-muted py-4">
+                            @if (!string.IsNullOrWhiteSpace(ViewBag.Keyword as string))
+                            {
+                                <span>Không tìm thấy vị trí: <strong>@ViewBag.Keyword</strong></span>
+                            }
+                            else
+                            {
+                                <span>Chưa có dữ liệu vị trí.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>

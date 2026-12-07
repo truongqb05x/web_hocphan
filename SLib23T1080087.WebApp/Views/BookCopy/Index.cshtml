@@ -1,0 +1,328 @@
+﻿@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookCopyDTO>
+
+@{
+    ViewData["Title"] = "Quản lý bản sao sách";
+
+    string GetStatusText(string status) => status switch
+    {
+        "Available" => "Có sẵn",
+        "OnLoan" => "Đang được mượn",
+        "Reserved" => "Đã đặt trước",
+        "Lost" => "Đã mất",
+        "Withdrawn" => "Ngừng lưu thông",
+        _ => status
+    };
+
+    string GetConditionText(string condition) => condition switch
+    {
+        "New" => "Mới",
+        "Good" => "Tốt",
+        "Fair" => "Trung bình",
+        "Damaged" => "Hư hỏng",
+        _ => condition
+    };
+
+    string GetStatusClass(string status) => status switch
+    {
+        "Available" => "bg-success",
+        "OnLoan" => "bg-primary",
+        "Reserved" => "bg-info",
+        "Lost" => "bg-danger",
+        "Withdrawn" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container-fluid">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Quản lý bản sao sách</h3>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Thêm bản sao
+        </a>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-2">
+
+                    <div class="col-md-3">
+                        <input type="text"
+                               name="keyword"
+                               value="@ViewBag.Keyword"
+                               class="form-control"
+                               placeholder="Mã vạch hoặc tên đầu sách..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="bookId" class="form-select">
+                            <option value="">-- Tất cả đầu sách --</option>
+                            @foreach (var book in ViewBag.Books)
+                            {
+                                if (ViewBag.BookId != null &&
+                                (int)ViewBag.BookId == book.BookId)
+                                {
+                                    <option value="@book.BookId" selected>
+                                        @book.Title
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@book.BookId">
+                                        @book.Title
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="locationId" class="form-select">
+                            <option value="">-- Vị trí --</option>
+                            @foreach (var location in ViewBag.Locations)
+                            {
+                                if (ViewBag.LocationId != null &&
+                                (int)ViewBag.LocationId == location.LocationId)
+                                {
+                                    <option value="@location.LocationId" selected>
+                                        @location.LocationName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@location.LocationId">
+                                        @location.LocationName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="copyStatus" class="form-select">
+                            <option value="">-- Trạng thái --</option>
+                            @foreach (var status in ViewBag.CopyStatuses)
+                            {
+                                if (ViewBag.CopyStatus == status.Value)
+                                {
+                                    <option value="@status.Value" selected>
+                                        @status.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@status.Value">
+                                        @status.Text
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="copyCondition" class="form-select">
+                            <option value="">-- Tình trạng --</option>
+                            @foreach (var condition in ViewBag.CopyConditions)
+                            {
+                                if (ViewBag.CopyCondition == condition.Value)
+                                {
+                                    <option value="@condition.Value" selected>
+                                        @condition.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@condition.Value">
+                                        @condition.Text
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-12 d-flex gap-2 mt-2">
+                        <input type="hidden"
+                               name="pageSize"
+                               value="@ViewBag.PageSize" />
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Tìm kiếm
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary">
+                            Làm mới
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách bản sao -->
+    <div class="card">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mã vạch</th>
+                        <th>Đầu sách</th>
+                        <th>Vị trí</th>
+                        <th>Ngày nhập</th>
+                        <th>Giá nhập</th>
+                        <th>Tình trạng</th>
+                        <th>Trạng thái</th>
+                        <th style="width: 130px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.BookCopyId</td>
+                                <td>
+                                    <strong>@item.Barcode</strong>
+                                </td>
+                                <td>
+                                    <div>@item.BookTitle</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.ISBN))
+                                    {
+                                        <small class="text-muted">
+                                            ISBN: @item.ISBN
+                                        </small>
+                                    }
+                                </td>
+                                <td>
+                                    @(item.LocationName ?? "Chưa xác định")
+                                </td>
+                                <td>
+                                    @(item.AcquisitionDate?.ToString("dd/MM/yyyy") ?? "—")
+                                </td>
+                                <td>
+                                    @(item.AcquisitionPrice?.ToString("N0") ?? "—")
+                                </td>
+                                <td>
+                                    @GetConditionText(item.CopyCondition)
+                                </td>
+                                <td>
+                                    <span class="badge @GetStatusClass(item.CopyStatus)">
+                                        @GetStatusText(item.CopyStatus)
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.BookCopyId"
+                                       class="btn btn-sm btn-warning"
+                                       title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.BookCopyId"
+                                       class="btn btn-sm btn-danger"
+                                       title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center">
+                                Không tìm thấy bản sao sách.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Phân trang -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>
+                        Tổng số: <strong>@Model.TotalItems</strong> bản sao
+                    </span>
+
+                    <nav>
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-keyword="@ViewBag.Keyword"
+                                   asp-route-bookId="@ViewBag.BookId"
+                                   asp-route-locationId="@ViewBag.LocationId"
+                                   asp-route-copyStatus="@ViewBag.CopyStatus"
+                                   asp-route-copyCondition="@ViewBag.CopyCondition"
+                                   asp-route-page="@(Model.Page - 1)"
+                                   asp-route-pageSize="@Model.PageSize">
+                                    Trước
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-keyword="@ViewBag.Keyword"
+                                       asp-route-bookId="@ViewBag.BookId"
+                                       asp-route-locationId="@ViewBag.LocationId"
+                                       asp-route-copyStatus="@ViewBag.CopyStatus"
+                                       asp-route-copyCondition="@ViewBag.CopyCondition"
+                                       asp-route-page="@i"
+                                       asp-route-pageSize="@Model.PageSize">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-keyword="@ViewBag.Keyword"
+                                   asp-route-bookId="@ViewBag.BookId"
+                                   asp-route-locationId="@ViewBag.LocationId"
+                                   asp-route-copyStatus="@ViewBag.CopyStatus"
+                                   asp-route-copyCondition="@ViewBag.CopyCondition"
+                                   asp-route-page="@(Model.Page + 1)"
+                                   asp-route-pageSize="@Model.PageSize">
+                                    Sau
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        }
+    </div>
+</div>

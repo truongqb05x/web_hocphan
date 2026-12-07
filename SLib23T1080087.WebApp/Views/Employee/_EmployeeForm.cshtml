@@ -1,0 +1,103 @@
+﻿@using SLib23T1080087.Models.Constants
+@model SLib23T1080087.Models.InputModels.EmployeeInput
+
+@{
+    var roles = ViewBag.Roles as string[] ?? Array.Empty<string>();
+    var selectedRoles = Model.Roles ?? new List<string>();
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<input type="hidden" asp-for="EmployeeId" />
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label">Họ</label>
+        <input asp-for="LastName" class="form-control" maxlength="100" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label">Tên</label>
+        <input asp-for="FirstName" class="form-control" maxlength="50" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateOfBirth" class="form-label">Ngày sinh</label>
+        <input asp-for="DateOfBirth"
+               type="date"
+               asp-format="{0:yyyy-MM-dd}"
+               class="form-control" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" type="email"
+               class="form-control" maxlength="50" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label">Số điện thoại</label>
+        <input asp-for="Phone" class="form-control" maxlength="50" />
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Address" class="form-label">Địa chỉ</label>
+        <input asp-for="Address" class="form-control" maxlength="255" />
+    </div>
+
+    <div class="col-md-12 mb-3">
+        <label class="form-label d-block">Vai trò nhân viên</label>
+
+        @foreach (var role in roles)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="Roles"
+                       value="@role"
+                       id="role_@role"
+                       checked="@selectedRoles.Contains(role)" />
+
+                <label class="form-check-label" for="role_@role">
+                    @(role == Constant.EMPLOYEEROLE_ROLE_ADMIN
+                                    ? "Quản trị viên"
+                                    : "Nhân viên")
+            </label>
+        </div>
+                }
+    </div>
+
+    <div class="col-md-12 mb-3">
+        <label class="form-label d-block">Trạng thái</label>
+
+        <div class="form-check form-check-inline">
+            <input asp-for="IsWorking"
+                   class="form-check-input"
+                   type="radio"
+                   value="true"
+                   id="working" />
+            <label class="form-check-label" for="working">
+                Đang làm việc
+            </label>
+        </div>
+
+        <div class="form-check form-check-inline">
+            <input asp-for="IsWorking"
+                   class="form-check-input"
+                   type="radio"
+                   value="false"
+                   id="notWorking" />
+            <label class="form-check-label" for="notWorking">
+                Ngừng làm việc
+            </label>
+        </div>
+    </div>
+</div>
