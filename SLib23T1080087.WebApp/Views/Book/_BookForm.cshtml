@@ -1,4 +1,4 @@
-﻿@model SLib23T1080087.Models.InputModels.BookInput
+@model SLib23T1080087.Models.InputModels.BookInput
 
 @using Microsoft.AspNetCore.Mvc.Rendering
 
@@ -14,6 +14,14 @@
 
     var languages = ViewBag.Languages as IEnumerable<SLib23T1080087.Models.Entities.Language>
                     ?? Enumerable.Empty<SLib23T1080087.Models.Entities.Language>();
+    var selectedAuthorIds = (Model.AuthorIds ?? new List<int>()).ToHashSet();
+    var selectedCategoryIds = (Model.CategoryIds ?? new List<int>()).ToHashSet();
+
+    var selectedAuthors = authors.Where(a => selectedAuthorIds.Contains(a.AuthorId)).ToList();
+    var availableAuthors = authors.Where(a => !selectedAuthorIds.Contains(a.AuthorId)).ToList();
+
+    var selectedCategories = categories.Where(c => selectedCategoryIds.Contains(c.CategoryId)).ToList();
+    var availableCategories = categories.Where(c => !selectedCategoryIds.Contains(c.CategoryId)).ToList();
 }
 
 @if (ViewBag.ErrorMessage != null)
@@ -78,36 +86,158 @@
                min="1" class="form-control" />
     </div>
 
-    <div class="col-md-6">
-        <label class="form-label">Tác giả</label>
-        <select asp-for="AuthorIds"
-                class="form-select"
-                multiple
-                size="6">
-            @foreach (var item in authors)
-            {
-                <option value="@item.AuthorId">@item.AuthorName</option>
-            }
-        </select>
-        <small class="text-muted">
-            Giữ Ctrl để chọn nhiều tác giả.
-        </small>
+    <div class="col-12">
+        <div class="border rounded p-3 bg-light-subtle"
+             data-duallist
+             data-book-id="@Model.BookId"
+             data-field-name="AuthorIds"
+             data-param-name="authorIds"
+             data-sync-url="@Url.Action("UpdateBookAuthors", "Book")"
+             data-quickadd-url="@Url.Action("QuickAddAuthor", "Book")">
+            <h6 class="fw-bold text-uppercase mb-3">Thông tin tác giả</h6>
+
+            <div class="row g-2 align-items-stretch">
+                <div class="col-md-5 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2" style="min-height: 38px;">
+                        <label class="form-label fw-semibold mb-0">Tác giả của sách</label>
+                        <span class="badge bg-primary-subtle text-primary-emphasis" data-selected-count>@selectedAuthors.Count</span>
+                    </div>
+                    <select class="form-select flex-grow-1" multiple size="8" data-selected-list>
+                        @foreach (var item in selectedAuthors)
+                        {
+                            <option value="@item.AuthorId">@item.AuthorName</option>
+                        }
+                    </select>
+                    <div data-hidden-inputs>
+                        @foreach (var item in selectedAuthors)
+                        {
+                            <input type="hidden" name="AuthorIds" value="@item.AuthorId" />
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-2 d-flex flex-column justify-content-center align-items-center gap-2 py-2">
+                    <button type="button" class="btn btn-outline-secondary px-3" data-move-right title="Chuyển sang danh sách chưa chọn">
+                        &gt;
+                    </button>
+                    <button type="button" class="btn btn-outline-primary px-3" data-move-left title="Thêm tác giả vào sách">
+                        &lt;
+                    </button>
+                </div>
+
+                <div class="col-md-5 d-flex flex-column">
+                    <div class="d-flex gap-2 align-items-center mb-2">
+                        <div class="input-group">
+                            <input type="text" class="form-control" data-filter-input placeholder="Tìm tác giả..." />
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        </div>
+                        <button type="button" class="btn btn-outline-success" data-quickadd-toggle title="Thêm nhanh tác giả mới">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-none mb-2" data-quickadd-box>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" data-quickadd-input placeholder="Nhập tên tác giả mới..." maxlength="200" />
+                            <button type="button" class="btn btn-success" data-quickadd-save>Thêm</button>
+                            <button type="button" class="btn btn-outline-secondary" data-quickadd-cancel>Hủy</button>
+                        </div>
+                    </div>
+                    <div class="small mb-2 d-none" data-quickadd-feedback></div>
+
+                    <select class="form-select flex-grow-1" multiple size="8" data-available-list>
+                        @foreach (var item in availableAuthors)
+                        {
+                            <option value="@item.AuthorId">@item.AuthorName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted">
+                    Chọn mục và nhấn &lt; hoặc &gt; (hoặc nhấp đúp) để chuyển qua lại giữa 2 danh sách.
+                </small>
+                <small class="fw-semibold d-none" data-sync-status></small>
+            </div>
+        </div>
     </div>
 
-    <div class="col-md-6">
-        <label class="form-label">Thể loại</label>
-        <select asp-for="CategoryIds"
-                class="form-select"
-                multiple
-                size="6">
-            @foreach (var item in categories)
-            {
-                <option value="@item.CategoryId">@item.CategoryName</option>
-            }
-        </select>
-        <small class="text-muted">
-            Giữ Ctrl để chọn nhiều thể loại.
-        </small>
+    <div class="col-12">
+        <div class="border rounded p-3 bg-light-subtle"
+             data-duallist
+             data-book-id="@Model.BookId"
+             data-field-name="CategoryIds"
+             data-param-name="categoryIds"
+             data-sync-url="@Url.Action("UpdateBookCategories", "Book")"
+             data-quickadd-url="@Url.Action("QuickAddCategory", "Book")">
+            <h6 class="fw-bold text-uppercase mb-3">Thông tin thể loại</h6>
+
+            <div class="row g-2 align-items-stretch">
+                <div class="col-md-5 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2" style="min-height: 38px;">
+                        <label class="form-label fw-semibold mb-0">Thể loại của sách</label>
+                        <span class="badge bg-primary-subtle text-primary-emphasis" data-selected-count>@selectedCategories.Count</span>
+                    </div>
+                    <select class="form-select flex-grow-1" multiple size="8" data-selected-list>
+                        @foreach (var item in selectedCategories)
+                        {
+                            <option value="@item.CategoryId">@item.CategoryName</option>
+                        }
+                    </select>
+                    <div data-hidden-inputs>
+                        @foreach (var item in selectedCategories)
+                        {
+                            <input type="hidden" name="CategoryIds" value="@item.CategoryId" />
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-2 d-flex flex-column justify-content-center align-items-center gap-2 py-2">
+                    <button type="button" class="btn btn-outline-secondary px-3" data-move-right title="Chuyển sang danh sách chưa chọn">
+                        &gt;
+                    </button>
+                    <button type="button" class="btn btn-outline-primary px-3" data-move-left title="Thêm thể loại vào sách">
+                        &lt;
+                    </button>
+                </div>
+
+                <div class="col-md-5 d-flex flex-column">
+                    <div class="d-flex gap-2 align-items-center mb-2">
+                        <div class="input-group">
+                            <input type="text" class="form-control" data-filter-input placeholder="Tìm thể loại..." />
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        </div>
+                        <button type="button" class="btn btn-outline-success" data-quickadd-toggle title="Thêm nhanh thể loại mới">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-none mb-2" data-quickadd-box>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" data-quickadd-input placeholder="Nhập tên thể loại mới..." maxlength="150" />
+                            <button type="button" class="btn btn-success" data-quickadd-save>Thêm</button>
+                            <button type="button" class="btn btn-outline-secondary" data-quickadd-cancel>Hủy</button>
+                        </div>
+                    </div>
+                    <div class="small mb-2 d-none" data-quickadd-feedback></div>
+
+                    <select class="form-select flex-grow-1" multiple size="8" data-available-list>
+                        @foreach (var item in availableCategories)
+                        {
+                            <option value="@item.CategoryId">@item.CategoryName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted">
+                    Chọn mục và nhấn &lt; hoặc &gt; (hoặc nhấp đúp) để chuyển qua lại giữa 2 danh sách.
+                </small>
+                <small class="fw-semibold d-none" data-sync-status></small>
+            </div>
+        </div>
     </div>
 
     <div class="col-md-12">
@@ -129,3 +259,317 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        function normalizeText(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .trim();
+        }
+
+        function initDualList(root) {
+            const bookId = parseInt(root.dataset.bookId || '0', 10);
+            const fieldName = root.dataset.fieldName;
+            const paramName = root.dataset.paramName;
+            const syncUrl = root.dataset.syncUrl;
+            const quickAddUrl = root.dataset.quickaddUrl;
+
+            const selectedSelect = root.querySelector('[data-selected-list]');
+            const availableSelect = root.querySelector('[data-available-list]');
+            const hiddenContainer = root.querySelector('[data-hidden-inputs]');
+            const selectedCountBadge = root.querySelector('[data-selected-count]');
+            const syncStatusEl = root.querySelector('[data-sync-status]');
+
+            const moveRightBtn = root.querySelector('[data-move-right]');
+            const moveLeftBtn = root.querySelector('[data-move-left]');
+            const filterInput = root.querySelector('[data-filter-input]');
+
+            const quickAddToggle = root.querySelector('[data-quickadd-toggle]');
+            const quickAddBox = root.querySelector('[data-quickadd-box]');
+            const quickAddInput = root.querySelector('[data-quickadd-input]');
+            const quickAddSave = root.querySelector('[data-quickadd-save]');
+            const quickAddCancel = root.querySelector('[data-quickadd-cancel]');
+            const quickAddFeedback = root.querySelector('[data-quickadd-feedback]');
+
+            let selectedItems = Array.from(selectedSelect.options).map(o => ({
+                id: String(o.value),
+                name: o.textContent
+            }));
+
+            let availableItems = Array.from(availableSelect.options).map(o => ({
+                id: String(o.value),
+                name: o.textContent
+            }));
+
+            let syncQueue = Promise.resolve();
+            let syncHideTimer = null;
+
+            function getToken() {
+                const form = root.closest('form');
+                const tokenInput = form ? form.querySelector('input[name="__RequestVerificationToken"]') : null;
+                return tokenInput ? tokenInput.value : '';
+            }
+
+            function showSyncStatus(text, tone) {
+                if (!syncStatusEl) return;
+                clearTimeout(syncHideTimer);
+                if (!text) {
+                    syncStatusEl.className = 'fw-semibold d-none';
+                    syncStatusEl.textContent = '';
+                    return;
+                }
+                const colorClass = tone === 'error'
+                    ? 'text-danger'
+                    : tone === 'success'
+                        ? 'text-success'
+                        : 'text-muted';
+                syncStatusEl.className = `fw-semibold ${colorClass}`;
+                syncStatusEl.textContent = text;
+
+                if (tone === 'success') {
+                    syncHideTimer = setTimeout(() => showSyncStatus('', ''), 2500);
+                }
+            }
+
+            function enqueueSync(prevSelected, prevAvailable) {
+                if (!(bookId > 0) || !syncUrl) return;
+
+                const snapshotIds = selectedItems.map(x => x.id);
+                syncQueue = syncQueue.then(async () => {
+                    showSyncStatus('Đang lưu vào CSDL...', 'pending');
+
+                    const body = new URLSearchParams();
+                    body.append('bookId', String(bookId));
+                    snapshotIds.forEach(id => body.append(paramName, id));
+                    const token = getToken();
+                    if (token) body.append('__RequestVerificationToken', token);
+
+                    try {
+                        const response = await fetch(syncUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                            },
+                            body: body.toString()
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            selectedItems = prevSelected;
+                            availableItems = prevAvailable;
+                            renderLists();
+                            showSyncStatus(data.message || 'Lưu vào CSDL thất bại.', 'error');
+                            return;
+                        }
+                        showSyncStatus(data.message || 'Đã lưu vào CSDL.', 'success');
+                    } catch {
+                        selectedItems = prevSelected;
+                        availableItems = prevAvailable;
+                        renderLists();
+                        showSyncStatus('Lỗi kết nối khi lưu vào CSDL.', 'error');
+                    }
+                });
+            }
+
+            function sortItems(items) {
+                return items.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+            }
+
+            function syncHiddenInputs() {
+                hiddenContainer.innerHTML = '';
+                selectedItems.forEach(item => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = fieldName;
+                    input.value = item.id;
+                    hiddenContainer.appendChild(input);
+                });
+                selectedCountBadge.textContent = selectedItems.length;
+            }
+
+            function renderLists(highlightSelectedIds = [], highlightAvailableIds = []) {
+                const selectedHighlightSet = new Set(highlightSelectedIds.map(String));
+                const availableHighlightSet = new Set(highlightAvailableIds.map(String));
+                const query = normalizeText(filterInput.value);
+
+                selectedSelect.innerHTML = '';
+                selectedItems.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+                    opt.selected = selectedHighlightSet.has(item.id);
+                    selectedSelect.appendChild(opt);
+                });
+
+                availableSelect.innerHTML = '';
+                sortItems(availableItems).forEach(item => {
+                    if (query && !normalizeText(item.name).includes(query)) {
+                        return;
+                    }
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+                    opt.selected = availableHighlightSet.has(item.id);
+                    availableSelect.appendChild(opt);
+                });
+
+                syncHiddenInputs();
+            }
+
+            function moveToRight(ids) {
+                const idSet = new Set(ids.map(String));
+                if (idSet.size === 0) return;
+
+                const prevSelected = selectedItems.slice();
+                const prevAvailable = availableItems.slice();
+                const moving = selectedItems.filter(x => idSet.has(x.id));
+                selectedItems = selectedItems.filter(x => !idSet.has(x.id));
+                availableItems = availableItems.concat(moving);
+                renderLists([], ids);
+                enqueueSync(prevSelected, prevAvailable);
+            }
+
+            function moveToLeft(ids) {
+                const idSet = new Set(ids.map(String));
+                if (idSet.size === 0) return;
+
+                const prevSelected = selectedItems.slice();
+                const prevAvailable = availableItems.slice();
+                const moving = availableItems.filter(x => idSet.has(x.id));
+                availableItems = availableItems.filter(x => !idSet.has(x.id));
+                selectedItems = selectedItems.concat(moving);
+                renderLists(ids, []);
+                enqueueSync(prevSelected, prevAvailable);
+            }
+
+            function showFeedback(message, isError) {
+                if (!message) {
+                    quickAddFeedback.className = 'small mb-2 d-none';
+                    quickAddFeedback.textContent = '';
+                    return;
+                }
+                quickAddFeedback.className = `small mb-2 ${isError ? 'text-danger' : 'text-success'}`;
+                quickAddFeedback.textContent = message;
+            }
+
+            function closeQuickAdd() {
+                quickAddBox.classList.add('d-none');
+                quickAddInput.value = '';
+            }
+
+            moveRightBtn.addEventListener('click', () => {
+                const ids = Array.from(selectedSelect.selectedOptions).map(o => o.value);
+                moveToRight(ids);
+            });
+
+            moveLeftBtn.addEventListener('click', () => {
+                const ids = Array.from(availableSelect.selectedOptions).map(o => o.value);
+                moveToLeft(ids);
+            });
+
+            selectedSelect.addEventListener('dblclick', () => {
+                const ids = Array.from(selectedSelect.selectedOptions).map(o => o.value);
+                moveToRight(ids);
+            });
+
+            availableSelect.addEventListener('dblclick', () => {
+                const ids = Array.from(availableSelect.selectedOptions).map(o => o.value);
+                moveToLeft(ids);
+            });
+
+            filterInput.addEventListener('input', () => {
+                const currentSelected = Array.from(availableSelect.selectedOptions).map(o => o.value);
+                renderLists([], currentSelected);
+            });
+
+            quickAddToggle.addEventListener('click', () => {
+                const isHidden = quickAddBox.classList.contains('d-none');
+                if (isHidden) {
+                    quickAddBox.classList.remove('d-none');
+                    showFeedback('');
+                    quickAddInput.focus();
+                } else {
+                    closeQuickAdd();
+                }
+            });
+
+            quickAddCancel.addEventListener('click', () => {
+                closeQuickAdd();
+                showFeedback('');
+            });
+
+            async function submitQuickAdd() {
+                const name = quickAddInput.value.trim();
+                if (!name) {
+                    showFeedback('Vui lòng nhập tên trước khi thêm.', true);
+                    quickAddInput.focus();
+                    return;
+                }
+
+                const body = new URLSearchParams();
+                body.append('name', name);
+                const token = getToken();
+                if (token) {
+                    body.append('__RequestVerificationToken', token);
+                }
+
+                quickAddSave.disabled = true;
+                try {
+                    const response = await fetch(quickAddUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                        },
+                        body: body.toString()
+                    });
+
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        showFeedback(data.message || 'Không thể thêm mới.', true);
+                        return;
+                    }
+
+                    const newId = String(data.id);
+                    const existsInSelected = selectedItems.some(x => x.id === newId);
+                    const existsInAvailable = availableItems.some(x => x.id === newId);
+
+                    if (!existsInSelected && !existsInAvailable) {
+                        availableItems.push({ id: newId, name: data.name });
+                    }
+
+                    if (filterInput.value && !normalizeText(data.name).includes(normalizeText(filterInput.value))) {
+                        filterInput.value = '';
+                    }
+
+                    renderLists([], [newId]);
+                    closeQuickAdd();
+                    showFeedback(`Đã thêm "${data.name}" vào danh sách chọn.`, false);
+                } catch {
+                    showFeedback('Lỗi kết nối khi thêm mới.', true);
+                } finally {
+                    quickAddSave.disabled = false;
+                }
+            }
+
+            quickAddSave.addEventListener('click', submitQuickAdd);
+
+            quickAddInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitQuickAdd();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeQuickAdd();
+                    showFeedback('');
+                }
+            });
+
+            renderLists();
+        }
+
+        document.querySelectorAll('[data-duallist]').forEach(initDualList);
+    })();
+</script>

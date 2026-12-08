@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SLib23T1080087.BusinessLayer;
@@ -76,6 +76,65 @@ namespace SLib23T1080087.WebApp.Controllers
                 await bookCopyService.AddAsync(input);
 
                 TempData["Success"] = "Thêm bản sao sách thành công.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex.Message;
+
+                await LoadOptionsAsync();
+
+                return View(input);
+            }
+        }
+
+        /// <summary>
+        /// Hiển thị form thêm hàng loạt bản sao sách.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> CreateBulk(int? bookId = null)
+        {
+            var startNumber = await bookCopyService.GetSuggestedStartNumberAsync("BC-");
+            await LoadOptionsAsync();
+
+            return View(new BookCopyBulkInput
+            {
+                BookId = bookId ?? 0,
+                BarcodePrefix = "BC-",
+                StartNumber = startNumber,
+                NumberPadding = 6,
+                Quantity = 10,
+                AcquisitionDate = DateTime.Today,
+                CopyCondition = "Good",
+                CopyStatus = "Available"
+            });
+        }
+
+        /// <summary>
+        /// Gợi ý số bắt đầu tiếp theo theo tiền tố mã vạch.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> NextBarcodeStart(string? prefix)
+        {
+            var startNumber = await bookCopyService.GetSuggestedStartNumberAsync(prefix ?? string.Empty);
+            return Json(new { startNumber });
+        }
+
+        /// <summary>
+        /// Xử lý thêm hàng loạt bản sao sách.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateBulk(BookCopyBulkInput input)
+        {
+            try
+            {
+                var (count, firstBarcode, lastBarcode) = await bookCopyService.AddBulkAsync(input);
+
+                TempData["Success"] = count == 1
+                    ? $"Đã thêm thành công 1 bản sao ({firstBarcode})."
+                    : $"Đã thêm thành công {count} bản sao ({firstBarcode} → {lastBarcode}).";
 
                 return RedirectToAction(nameof(Index));
             }

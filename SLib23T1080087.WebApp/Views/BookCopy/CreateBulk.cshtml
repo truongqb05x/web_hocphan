@@ -1,0 +1,294 @@
+@model SLib23T1080087.Models.InputModels.BookCopyBulkInput
+
+@{
+    ViewData["Title"] = "Thêm nhiều bản sao sách";
+
+    var books = ViewBag.Books;
+    var locations = ViewBag.Locations;
+    var conditions = ViewBag.CopyConditions;
+    var statuses = ViewBag.CopyStatuses;
+}
+
+<div class="container-fluid">
+    <h3 class="mb-3">Thêm nhiều bản sao sách</h3>
+
+    <div class="card">
+        <div class="card-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewBag.Error
+                </div>
+            }
+
+            <form asp-action="CreateBulk" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label class="form-label">Đầu sách <span class="text-danger">*</span></label>
+                        <select asp-for="BookId" class="form-select" required>
+                            <option value="">-- Chọn đầu sách --</option>
+                            @if (books != null)
+                            {
+                                foreach (var book in books)
+                                {
+                                    if (Model.BookId == book.BookId)
+                                    {
+                                        <option value="@book.BookId" selected>
+                                            @book.Title (@(book.ISBN ?? "Chưa có ISBN"))
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@book.BookId">
+                                            @book.Title (@(book.ISBN ?? "Chưa có ISBN"))
+                                        </option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Số lượng cuốn <span class="text-danger">*</span></label>
+                        <input asp-for="Quantity"
+                               type="number"
+                               min="1"
+                               max="500"
+                               class="form-control"
+                               id="bulkQuantity"
+                               required />
+                        <small class="text-muted">Tối đa 500 bản sao mỗi lần.</small>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <div class="border rounded p-3 bg-light-subtle">
+                            <h6 class="fw-bold mb-3">Quy tắc sinh mã vạch tự động</h6>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Tiền tố mã vạch <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input asp-for="BarcodePrefix"
+                                               class="form-control"
+                                               id="bulkPrefix"
+                                               maxlength="30"
+                                               required
+                                               placeholder="VD: BC-" />
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                id="btnSuggestStart"
+                                                title="Lấy số tiếp theo từ CSDL">
+                                            Gợi ý số
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Số bắt đầu <span class="text-danger">*</span></label>
+                                    <input asp-for="StartNumber"
+                                           type="number"
+                                           min="1"
+                                           class="form-control"
+                                           id="bulkStart"
+                                           required />
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Số chữ số phần số</label>
+                                    <select asp-for="NumberPadding" class="form-select" id="bulkPadding">
+                                        <option value="4">4 chữ số (0001)</option>
+                                        <option value="5">5 chữ số (00001)</option>
+                                        <option value="6">6 chữ số (000001)</option>
+                                        <option value="8">8 chữ số (00000001)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info mb-0 mt-3 py-2" id="barcodePreview">
+                                Xem trước: ...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Vị trí lưu trữ</label>
+                        <select asp-for="LocationId" class="form-select">
+                            <option value="">-- Chưa xác định vị trí --</option>
+                            @if (locations != null)
+                            {
+                                foreach (var location in locations)
+                                {
+                                    if (Model.LocationId == location.LocationId)
+                                    {
+                                        <option value="@location.LocationId" selected>
+                                            @location.LocationCode - @location.LocationName
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@location.LocationId">
+                                            @location.LocationCode - @location.LocationName
+                                        </option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Ngày nhập kho</label>
+                        <input asp-for="AcquisitionDate"
+                               type="date"
+                               asp-format="{0:yyyy-MM-dd}"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Giá nhập (mỗi cuốn)</label>
+                        <input asp-for="AcquisitionPrice"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="0" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tình trạng vật lý</label>
+                        <select asp-for="CopyCondition" class="form-select">
+                            @foreach (var condition in conditions)
+                            {
+                                if (Model.CopyCondition == condition.Value)
+                                {
+                                    <option value="@condition.Value" selected>
+                                        @condition.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@condition.Value">
+                                        @condition.Text
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Trạng thái lưu thông</label>
+                        <select asp-for="CopyStatus" class="form-select">
+                            @foreach (var status in statuses)
+                            {
+                                if (status.Value != "OnLoan")
+                                {
+                                    if (Model.CopyStatus == status.Value)
+                                    {
+                                        <option value="@status.Value" selected>
+                                            @status.Text
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status.Value">
+                                            @status.Text
+                                        </option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Ghi chú (áp dụng chung)</label>
+                        <textarea asp-for="Notes"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Nhập ghi chú chung cho lô bản sao..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Thêm hàng loạt
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Quay lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const qtyEl = document.getElementById('bulkQuantity');
+        const prefixEl = document.getElementById('bulkPrefix');
+        const startEl = document.getElementById('bulkStart');
+        const paddingEl = document.getElementById('bulkPadding');
+        const previewEl = document.getElementById('barcodePreview');
+        const suggestBtn = document.getElementById('btnSuggestStart');
+
+        function formatBarcode(prefix, num, pad) {
+            return prefix + String(num).padStart(pad, '0');
+        }
+
+        function updatePreview() {
+            const qty = Math.max(0, parseInt(qtyEl.value || '0', 10));
+            const prefix = (prefixEl.value || '').trim();
+            const start = Math.max(1, parseInt(startEl.value || '1', 10));
+            const pad = Math.max(1, parseInt(paddingEl.value || '6', 10));
+
+            if (!prefix || qty <= 0) {
+                previewEl.textContent = 'Vui lòng nhập tiền tố mã vạch và số lượng hợp lệ.';
+                return;
+            }
+
+            const first = formatBarcode(prefix, start, pad);
+            previewEl.textContent = '';
+            previewEl.append('Xem trước: sẽ tạo ');
+
+            const qtyStrong = document.createElement('strong');
+            qtyStrong.textContent = String(qty);
+            previewEl.append(qtyStrong);
+
+            const firstCode = document.createElement('code');
+            firstCode.textContent = first;
+
+            if (qty === 1) {
+                previewEl.append(' bản sao với mã vạch ', firstCode, '.');
+            } else {
+                const lastCode = document.createElement('code');
+                lastCode.textContent = formatBarcode(prefix, start + qty - 1, pad);
+                previewEl.append(' bản sao từ ', firstCode, ' đến ', lastCode, '.');
+            }
+        }
+
+        [qtyEl, prefixEl, startEl, paddingEl].forEach(el => {
+            el.addEventListener('input', updatePreview);
+            el.addEventListener('change', updatePreview);
+        });
+
+        suggestBtn.addEventListener('click', async () => {
+            const prefix = (prefixEl.value || '').trim();
+            const url = '@Url.Action("NextBarcodeStart", "BookCopy")' + '?prefix=' + encodeURIComponent(prefix);
+            suggestBtn.disabled = true;
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    startEl.value = data.startNumber;
+                    updatePreview();
+                }
+            } finally {
+                suggestBtn.disabled = false;
+            }
+        });
+
+        updatePreview();
+    })();
+</script>

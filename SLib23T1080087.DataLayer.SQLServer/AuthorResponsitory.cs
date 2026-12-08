@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.Entities;
 
@@ -33,9 +33,11 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 INSERT INTO dbo.Authors
                     (AuthorName, Biography, BirthDate, DeathDate, IsActive)
                 VALUES
-                    (@AuthorName, @Biography, @BirthDate, @DeathDate, @IsActive)";
+                    (@AuthorName, @Biography, @BirthDate, @DeathDate, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
 
-            return await conn.ExecuteAsync(sql, entity) > 0;
+            entity.AuthorId = await conn.ExecuteScalarAsync<int>(sql, entity);
+            return entity.AuthorId > 0;
         }
 
         public async Task<Author?> GetAsync(int id)

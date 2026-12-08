@@ -1,7 +1,8 @@
-﻿
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SLib23T1080087.BusinessLayer;
+using SLib23T1080087.Models.Entities;
 using SLib23T1080087.Models.InputModels;
 
 namespace SLib23T1080087.WebApp.Controllers
@@ -160,6 +161,92 @@ namespace SLib23T1080087.WebApp.Controllers
 
                 return RedirectToAction(
                     nameof(Delete), new { id = bookId });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickAddAuthor([FromForm] string? name)
+        {
+            var trimmedName = name?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(trimmedName))
+                return BadRequest(new { message = "Tên tác giả không được để trống." });
+
+            if (trimmedName.Length > 200)
+                return BadRequest(new { message = "Tên tác giả không được vượt quá 200 ký tự." });
+
+            var existing = (await authorService.ListAsync())
+                .FirstOrDefault(a => string.Equals(a.AuthorName.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
+                return Conflict(new { message = $"Tác giả \"{existing.AuthorName}\" đã tồn tại.", id = existing.AuthorId, name = existing.AuthorName });
+
+            var author = new Author
+            {
+                AuthorName = trimmedName,
+                IsActive = true
+            };
+
+            await authorService.AddAsync(author);
+
+            return Json(new { id = author.AuthorId, name = author.AuthorName });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickAddCategory([FromForm] string? name)
+        {
+            var trimmedName = name?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(trimmedName))
+                return BadRequest(new { message = "Tên thể loại không được để trống." });
+
+            if (trimmedName.Length > 150)
+                return BadRequest(new { message = "Tên thể loại không được vượt quá 150 ký tự." });
+
+            var existing = (await categoryService.ListAsync())
+                .FirstOrDefault(c => string.Equals(c.CategoryName.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
+                return Conflict(new { message = $"Thể loại \"{existing.CategoryName}\" đã tồn tại.", id = existing.CategoryId, name = existing.CategoryName });
+
+            var category = new Category
+            {
+                CategoryName = trimmedName,
+                IsActive = true
+            };
+
+            await categoryService.AddAsync(category);
+
+            return Json(new { id = category.CategoryId, name = category.CategoryName });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBookAuthors([FromForm] int bookId, [FromForm] List<int>? authorIds)
+        {
+            try
+            {
+                await bookService.UpdateAuthorsAsync(bookId, authorIds ?? new List<int>());
+                return Json(new { success = true, message = "Đã lưu danh sách tác giả vào CSDL." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBookCategories([FromForm] int bookId, [FromForm] List<int>? categoryIds)
+        {
+            try
+            {
+                await bookService.UpdateCategoriesAsync(bookId, categoryIds ?? new List<int>());
+                return Json(new { success = true, message = "Đã lưu danh sách thể loại vào CSDL." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
             }
         }
 

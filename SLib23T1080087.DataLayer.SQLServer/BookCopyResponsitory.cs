@@ -1,4 +1,4 @@
-﻿
+
 using Dapper;
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.DTOs;
@@ -217,6 +217,88 @@ namespace SLib23T1080087.DataLayer.SQLServer
             using var connection = _dbHelper.GetConnection();
 
             return await connection.ExecuteScalarAsync<int>(sql, input);
+        }
+
+        public async Task<int> GetNextBarcodeNumberAsync(string prefix)
+        {
+            const string sql = """
+                SELECT ISNULL(
+                    MAX(TRY_CAST(SUBSTRING(Barcode, LEN(@Prefix) + 1, 50) AS INT)),
+                    0
+                ) + 1
+                FROM dbo.BookCopies
+                WHERE LEFT(Barcode, LEN(@Prefix)) = @Prefix
+                  AND LEN(Barcode) > LEN(@Prefix)
+                  AND TRY_CAST(SUBSTRING(Barcode, LEN(@Prefix) + 1, 50) AS INT) IS NOT NULL;
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            return await connection.ExecuteScalarAsync<int>(sql, new { Prefix = prefix });
+        }
+
+        public async Task<List<string>> GetExistingBarcodesAsync(IEnumerable<string> barcodes)
+        {
+            var list = barcodes.Distinct().ToList();
+            if (list.Count == 0)
+                return new List<string>();
+
+            const string sql = """
+                SELECT Barcode
+                FROM dbo.BookCopies
+                WHERE Barcode IN @Barcodes;
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            var existing = await connection.QueryAsync<string>(sql, new { Barcodes = list });
+            return existing.ToList();
+        }
+
+        public async Task<int> AddBulkAsync(IEnumerable<BookCopyInput> copies)
+        {
+            var copyList = copies.ToList();
+            if (copyList.Count == 0)
+                return 0;
+
+            const string sql = """
+                INSERT INTO dbo.BookCopies
+                (
+                    BookId,
+                    Barcode,
+                    LocationId,
+                    AcquisitionDate,
+                    AcquisitionPrice,
+                    CopyCondition,
+                    CopyStatus,
+                    Notes
+                )
+                VALUES
+                (
+                    @BookId,
+                    @Barcode,
+                    @LocationId,
+                    @AcquisitionDate,
+                    @AcquisitionPrice,
+                    @CopyCondition,
+                    @CopyStatus,
+                    @Notes
+                );
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            await connection.OpenAsync();
+
+            using var transaction = connection.BeginTransaction();
+            try
+            {
+                var affected = await connection.ExecuteAsync(sql, copyList, transaction);
+                transaction.Commit();
+                return affected;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         /// <summary>

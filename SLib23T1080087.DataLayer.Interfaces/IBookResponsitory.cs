@@ -1,4 +1,4 @@
-﻿
+
 using SLib23T1080087.Models.DTOs;
 using SLib23T1080087.Models.InputModels;
 
@@ -39,5 +39,15 @@ namespace SLib23T1080087.DataLayer.Interfaces
         /// Xóa đầu sách và các liên kết tác giả, thể loại.
         /// </summary>
         Task<bool> DeleteAsync(int bookId);
+
+        /// <summary>
+        /// Cập nhật trực tiếp danh sách tác giả của đầu sách.
+        /// </summary>
+        Task UpdateAuthorsAsync(int bookId, IEnumerable<int> authorIds);
+
+        /// <summary>
+        /// Cập nhật trực tiếp danh sách thể loại của đầu sách.
+        /// </summary>
+        Task UpdateCategoriesAsync(int bookId, IEnumerable<int> categoryIds);
     }
 }

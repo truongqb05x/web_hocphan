@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.Entities;
 
@@ -33,9 +33,11 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 INSERT INTO dbo.Categories
                     (CategoryName, ParentCategoryId, Description, IsActive)
                 VALUES
-                    (@CategoryName, @ParentCategoryId, @Description, @IsActive)";
+                    (@CategoryName, @ParentCategoryId, @Description, @IsActive);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
 
-            return await conn.ExecuteAsync(sql, entity) > 0;
+            entity.CategoryId = await conn.ExecuteScalarAsync<int>(sql, entity);
+            return entity.CategoryId > 0;
         }
 
         public async Task<Category?> GetAsync(int id)

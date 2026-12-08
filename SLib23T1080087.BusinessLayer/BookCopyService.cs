@@ -1,4 +1,4 @@
-﻿
+
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.DTOs;
 using SLib23T1080087.Models.InputModels;
@@ -77,6 +77,91 @@ namespace SLib23T1080087.BusinessLayer
             }
 
             return await _bookCopyResponsitory.AddAsync(input);
+        }
+
+        /// <summary>
+        /// Gợi ý số bắt đầu tiếp theo theo tiền tố mã vạch.
+        /// </summary>
+        public async Task<int> GetSuggestedStartNumberAsync(string prefix)
+        {
+            var normalizedPrefix = (prefix ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(normalizedPrefix))
+                return 1;
+
+            return await _bookCopyResponsitory.GetNextBarcodeNumberAsync(normalizedPrefix);
+        }
+
+        /// <summary>
+        /// Thêm hàng loạt bản sao sách với mã vạch tăng dần.
+        /// </summary>
+        public async Task<(int Count, string FirstBarcode, string LastBarcode)> AddBulkAsync(
+            BookCopyBulkInput input)
+        {
+            if (input == null)
+                throw new Exception("Thông tin bản sao không hợp lệ.");
+
+            if (input.Quantity < 1 || input.Quantity > 500)
+                throw new Exception("Số lượng bản sao mỗi lần thêm phải từ 1 đến 500.");
+
+            input.BarcodePrefix = input.BarcodePrefix?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(input.BarcodePrefix))
+                throw new Exception("Tiền tố mã vạch không được để trống.");
+
+            if (input.StartNumber < 1)
+                throw new Exception("Số bắt đầu phải lớn hơn hoặc bằng 1.");
+
+            if (input.NumberPadding < 1 || input.NumberPadding > 12)
+                throw new Exception("Độ dài phần số phải từ 1 đến 12 chữ số.");
+
+            if (input.CopyStatus == "OnLoan")
+            {
+                throw new Exception(
+                    "Không thể thêm bản sao với trạng thái đang được mượn.");
+            }
+
+            await ValidateCommonFieldsAsync(
+                input.BookId,
+                input.LocationId,
+                input.AcquisitionPrice,
+                input.CopyCondition,
+                input.CopyStatus,
+                input.Notes);
+
+            var copies = new List<BookCopyInput>(input.Quantity);
+            var barcodes = new List<string>(input.Quantity);
+
+            for (int i = 0; i < input.Quantity; i++)
+            {
+                int number = input.StartNumber + i;
+                string barcode = $"{input.BarcodePrefix}{number.ToString().PadLeft(input.NumberPadding, '0')}";
+
+                if (barcode.Length > 50)
+                    throw new Exception($"Mã vạch \"{barcode}\" vượt quá 50 ký tự.");
+
+                barcodes.Add(barcode);
+                copies.Add(new BookCopyInput
+                {
+                    BookId = input.BookId,
+                    Barcode = barcode,
+                    LocationId = input.LocationId,
+                    AcquisitionDate = input.AcquisitionDate,
+                    AcquisitionPrice = input.AcquisitionPrice,
+                    CopyCondition = input.CopyCondition,
+                    CopyStatus = input.CopyStatus,
+                    Notes = input.Notes
+                });
+            }
+
+            var existingBarcodes = await _bookCopyResponsitory.GetExistingBarcodesAsync(barcodes);
+            if (existingBarcodes.Count > 0)
+            {
+                var sample = string.Join(", ", existingBarcodes.Take(5));
+                var more = existingBarcodes.Count > 5 ? $" (và {existingBarcodes.Count - 5} mã khác)" : string.Empty;
+                throw new Exception($"Các mã vạch sau đã tồn tại trong CSDL: {sample}{more}. Vui lòng đổi tiền tố hoặc số bắt đầu.");
+            }
+
+            int inserted = await _bookCopyResponsitory.AddBulkAsync(copies);
+            return (inserted, barcodes[0], barcodes[^1]);
         }
 
         /// <summary>
@@ -177,34 +262,50 @@ namespace SLib23T1080087.BusinessLayer
             if (input.Barcode.Length > 50)
                 throw new Exception("Mã vạch không được vượt quá 50 ký tự.");
 
-            if (input.BookId <= 0)
+            await ValidateCommonFieldsAsync(
+                input.BookId,
+                input.LocationId,
+                input.AcquisitionPrice,
+                input.CopyCondition,
+                input.CopyStatus,
+                input.Notes);
+        }
+
+        private async Task ValidateCommonFieldsAsync(
+            int bookId,
+            int? locationId,
+            decimal? acquisitionPrice,
+            string copyCondition,
+            string copyStatus,
+            string? notes)
+        {
+            if (bookId <= 0)
                 throw new Exception("Vui lòng chọn đầu sách.");
 
-            var book = await _bookService.GetAsync(input.BookId);
+            var book = await _bookService.GetAsync(bookId);
 
             if (book == null)
                 throw new Exception("Đầu sách được chọn không tồn tại.");
 
-            if (input.LocationId.HasValue && input.LocationId.Value <= 0)
+            if (locationId.HasValue && locationId.Value <= 0)
                 throw new Exception("Vị trí lưu trữ không hợp lệ.");
 
-            if (input.AcquisitionPrice.HasValue
-                && input.AcquisitionPrice.Value < 0)
+            if (acquisitionPrice.HasValue && acquisitionPrice.Value < 0)
             {
                 throw new Exception("Giá nhập không được nhỏ hơn 0.");
             }
 
-            if (!ValidConditions.Contains(input.CopyCondition))
+            if (!ValidConditions.Contains(copyCondition))
             {
                 throw new Exception("Tình trạng vật lý không hợp lệ.");
             }
 
-            if (!ValidStatuses.Contains(input.CopyStatus))
+            if (!ValidStatuses.Contains(copyStatus))
             {
                 throw new Exception("Trạng thái bản sao không hợp lệ.");
             }
 
-            if (input.Notes?.Length > 500)
+            if (notes?.Length > 500)
                 throw new Exception("Ghi chú không được vượt quá 500 ký tự.");
         }
     }

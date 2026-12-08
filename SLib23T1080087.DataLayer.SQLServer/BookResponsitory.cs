@@ -1,4 +1,4 @@
-﻿
+
 using Dapper;
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.DTOs;
@@ -361,6 +361,44 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 transaction.Commit();
 
                 return true;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        public Task UpdateAuthorsAsync(int bookId, IEnumerable<int> authorIds)
+        {
+            return ReplaceBookRelationsAsync(
+                "DELETE FROM dbo.BookAuthors WHERE BookId = @BookId;",
+                bookId,
+                (conn, tx) => SaveAuthorsAsync(conn, tx, bookId, authorIds));
+        }
+
+        public Task UpdateCategoriesAsync(int bookId, IEnumerable<int> categoryIds)
+        {
+            return ReplaceBookRelationsAsync(
+                "DELETE FROM dbo.BookCategories WHERE BookId = @BookId;",
+                bookId,
+                (conn, tx) => SaveCategoriesAsync(conn, tx, bookId, categoryIds));
+        }
+
+        private async Task ReplaceBookRelationsAsync(
+            string deleteSql,
+            int bookId,
+            Func<System.Data.IDbConnection, System.Data.IDbTransaction, Task> insertAction)
+        {
+            using var connection = _dbHelper.GetConnection();
+            connection.Open();
+
+            using var transaction = connection.BeginTransaction();
+            try
+            {
+                await connection.ExecuteAsync(deleteSql, new { BookId = bookId }, transaction);
+                await insertAction(connection, transaction);
+                transaction.Commit();
             }
             catch
             {

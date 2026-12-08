@@ -1,4 +1,4 @@
-﻿
+
 using SLib23T1080087.DataLayer.Interfaces;
 using SLib23T1080087.Models.DTOs;
 using SLib23T1080087.Models.InputModels;
@@ -58,6 +58,38 @@ namespace SLib23T1080087.BusinessLayer
                 throw new Exception("Đầu sách không tồn tại.");
 
             return await _bookResponsitory.UpdateAsync(input);
+        }
+
+        public async Task UpdateAuthorsAsync(int bookId, IEnumerable<int> authorIds)
+        {
+            if (bookId <= 0)
+                throw new Exception("Mã đầu sách không hợp lệ.");
+
+            var ids = (authorIds ?? Enumerable.Empty<int>()).Distinct().ToList();
+            if (ids.Any(x => x <= 0))
+                throw new Exception("Danh sách tác giả không hợp lệ.");
+
+            var existingBook = await _bookResponsitory.GetAsync(bookId);
+            if (existingBook == null)
+                throw new Exception("Đầu sách không tồn tại.");
+
+            await _bookResponsitory.UpdateAuthorsAsync(bookId, ids);
+        }
+
+        public async Task UpdateCategoriesAsync(int bookId, IEnumerable<int> categoryIds)
+        {
+            if (bookId <= 0)
+                throw new Exception("Mã đầu sách không hợp lệ.");
+
+            var ids = (categoryIds ?? Enumerable.Empty<int>()).Distinct().ToList();
+            if (ids.Any(x => x <= 0))
+                throw new Exception("Danh sách thể loại không hợp lệ.");
+
+            var existingBook = await _bookResponsitory.GetAsync(bookId);
+            if (existingBook == null)
+                throw new Exception("Đầu sách không tồn tại.");
+
+            await _bookResponsitory.UpdateCategoriesAsync(bookId, ids);
         }
 
         public async Task<BookDeleteInfo?> GetDeleteInfoAsync(int bookId)
