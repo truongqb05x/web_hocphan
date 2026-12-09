@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SLib23T1080087.BusinessLayer;
+using SLib23T1080087.Models.DTOs;
 using SLib23T1080087.Models.InputModels;
 
 namespace SLib23T1080087.WebApp.Controllers
@@ -137,7 +138,10 @@ namespace SLib23T1080087.WebApp.Controllers
                     ? $"Đã thêm thành công 1 bản sao ({firstBarcode})."
                     : $"Đã thêm thành công {count} bản sao ({firstBarcode} → {lastBarcode}).";
 
-                return RedirectToAction(nameof(Index));
+                TempData["BulkPrintBookId"] = input.BookId;
+                TempData["BulkPrintCount"] = count;
+
+                return RedirectToAction(nameof(Index), new { bookId = input.BookId });
             }
             catch (Exception ex)
             {
@@ -239,6 +243,117 @@ namespace SLib23T1080087.WebApp.Controllers
                 return RedirectToAction(
                     nameof(Delete), new { id = bookCopyId });
             }
+        }
+
+        /// <summary>
+        /// Chuyển vị trí lưu trữ hàng loạt cho các bản sao được chọn.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BatchMoveLocation(int[]? copyIds, int? targetLocationId)
+        {
+            try
+            {
+                var updated = await bookCopyService.BatchUpdateLocationAsync(
+                    copyIds ?? Array.Empty<int>(),
+                    targetLocationId);
+
+                TempData["Success"] = $"Đã cập nhật vị trí lưu trữ cho {updated} bản sao.";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Thanh lý (ngừng lưu thông) hàng loạt cho các bản sao được chọn.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BatchWithdraw(int[]? copyIds, string? reasonNote)
+        {
+            try
+            {
+                var updated = await bookCopyService.BatchWithdrawAsync(
+                    copyIds ?? Array.Empty<int>(),
+                    reasonNote);
+
+                TempData["Success"] = updated > 0
+                    ? $"Đã chuyển {updated} bản sao sang trạng thái ngừng lưu thông."
+                    : "Không có bản sao nào được cập nhật (các bản sao đang được mượn không thể thanh lý).";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// Hiển thị trang xem trước và in tem mã vạch dán sách.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> PrintBarcodes(
+            int? bookId = null,
+            [FromQuery] int[]? copyIds = null,
+            bool includeUnavailable = false)
+        {
+            var selectedIdSet = (copyIds ?? Array.Empty<int>())
+                .Where(id => id > 0)
+                .ToHashSet();
+
+            var copies = new List<BookCopyDTO>();
+
+            if (bookId.HasValue && bookId.Value > 0)
+            {
+                var result = await bookCopyService.SearchAsync(new BookCopyFilterInput
+                {
+                    BookId = bookId.Value,
+                    Page = 1,
+                    PageSize = 500
+                });
+
+                copies = result.Items.ToList();
+                if (selectedIdSet.Count > 0)
+                {
+                    copies = copies.Where(c => selectedIdSet.Contains(c.BookCopyId)).ToList();
+                }
+            }
+            else if (selectedIdSet.Count > 0)
+            {
+                foreach (var id in selectedIdSet)
+                {
+                    var copy = await bookCopyService.GetAsync(id);
+                    if (copy != null)
+                        copies.Add(copy);
+                }
+            }
+            else
+            {
+                var result = await bookCopyService.SearchAsync(new BookCopyFilterInput
+                {
+                    Page = 1,
+                    PageSize = 100
+                });
+                copies = result.Items.ToList();
+            }
+
+            if (selectedIdSet.Count == 0 && !includeUnavailable)
+            {
+                copies = copies
+                    .Where(c => c.CopyStatus != "Lost" && c.CopyStatus != "Withdrawn")
+                    .ToList();
+            }
+
+            ViewBag.BookId = bookId;
+            ViewBag.IncludeUnavailable = includeUnavailable;
+            ViewBag.SelectedCopyIds = selectedIdSet.ToArray();
+
+            return View(copies);
         }
 
         /// <summary>

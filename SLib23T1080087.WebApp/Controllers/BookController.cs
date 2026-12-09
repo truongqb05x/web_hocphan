@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using SLib23T1080087.BusinessLayer;
 using SLib23T1080087.Models.Entities;
 using SLib23T1080087.Models.InputModels;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SLib23T1080087.WebApp.Controllers
 {
@@ -27,6 +29,8 @@ namespace SLib23T1080087.WebApp.Controllers
             int? categoryId,
             int? authorId,
             bool? isActive,
+            string? availabilityFilter,
+            string? sortBy,
             int page = 1,
             int pageSize = 10)
         {
@@ -36,6 +40,8 @@ namespace SLib23T1080087.WebApp.Controllers
                 CategoryId = categoryId,
                 AuthorId = authorId,
                 IsActive = isActive,
+                AvailabilityFilter = availabilityFilter,
+                SortBy = sortBy,
                 Page = page,
                 PageSize = pageSize
             };
@@ -46,6 +52,8 @@ namespace SLib23T1080087.WebApp.Controllers
             ViewBag.CategoryId = categoryId;
             ViewBag.AuthorId = authorId;
             ViewBag.IsActive = isActive;
+            ViewBag.AvailabilityFilter = availabilityFilter;
+            ViewBag.SortBy = sortBy;
 
             await LoadOptionsAsync();
 
@@ -320,6 +328,97 @@ namespace SLib23T1080087.WebApp.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CheckIsbn(string? isbn, int? excludeBookId = null)
+        {
+            var existing = await bookService.FindByIsbnAsync(isbn, excludeBookId);
+            if (existing == null)
+                return Json(new { exists = false });
+
+            return Json(new
+            {
+                exists = true,
+                bookId = existing.BookId,
+                title = existing.Title
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> LookupIsbn(string? isbn)
+        {
+            var cleanIsbn = Regex.Replace(isbn ?? string.Empty, @"[^0-9Xx]", "");
+            if (cleanIsbn.Length is not (10 or 13))
+            {
+                return BadRequest(new { message = "Vui lòng nhập ISBN hợp lệ (10 hoặc 13 ký tự)." });
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("SLib23T1080087/1.0");
+
+                var apiUrl = $"https://openlibrary.org/api/books?bibkeys=ISBN:{cleanIsbn}&format=json&jscmd=data";
+                var json = await httpClient.GetStringAsync(apiUrl);
+
+                using var doc = JsonDocument.Parse(json);
+                var key = $"ISBN:{cleanIsbn}";
+                if (!doc.RootElement.TryGetProperty(key, out var bookObj))
+                {
+                    return NotFound(new { message = $"Không tìm thấy dữ liệu thư mục cho ISBN {cleanIsbn}." });
+                }
+
+                var title = bookObj.TryGetProperty("title", out var tEl) ? tEl.GetString() : null;
+                var subtitle = bookObj.TryGetProperty("subtitle", out var stEl) ? stEl.GetString() : null;
+                int? pageCount = bookObj.TryGetProperty("number_of_pages", out var pEl) && pEl.TryGetInt32(out var pVal)
+                    ? pVal
+                    : null;
+
+                int? publishYear = null;
+                if (bookObj.TryGetProperty("publish_date", out var pdEl))
+                {
+                    var match = Regex.Match(pdEl.GetString() ?? string.Empty, @"\b(1\d{3}|20\d{2})\b");
+                    if (match.Success && int.TryParse(match.Value, out var yr))
+                        publishYear = yr;
+                }
+
+                string? publisherName = null;
+                if (bookObj.TryGetProperty("publishers", out var pubsEl) &&
+                    pubsEl.ValueKind == JsonValueKind.Array &&
+                    pubsEl.GetArrayLength() > 0 &&
+                    pubsEl[0].TryGetProperty("name", out var pubNameEl))
+                {
+                    publisherName = pubNameEl.GetString();
+                }
+
+                var authors = new List<string>();
+                if (bookObj.TryGetProperty("authors", out var authsEl) &&
+                    authsEl.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var a in authsEl.EnumerateArray())
+                    {
+                        if (a.TryGetProperty("name", out var anEl) && !string.IsNullOrWhiteSpace(anEl.GetString()))
+                        {
+                            authors.Add(anEl.GetString()!);
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    title,
+                    subtitle,
+                    publishYear,
+                    pageCount,
+                    publisherName,
+                    authors
+                });
+            }
+            catch
+            {
+                return StatusCode(503, new { message = "Không thể kết nối dịch vụ tra cứu ISBN trực tuyến lúc này." });
             }
         }
 

@@ -1,4 +1,4 @@
-﻿
+
 namespace SLib23T1080087.Models.InputModels
 {
     /// <summary>
@@ -26,6 +26,16 @@ namespace SLib23T1080087.Models.InputModels
         /// Null: tất cả; True: đang sử dụng; False: ngừng sử dụng.
         /// </summary>
         public bool? IsActive { get; set; }
+
+        /// <summary>
+        /// Lọc theo tình trạng bản sao: available, out_of_stock, no_copies.
+        /// </summary>
+        public string? AvailabilityFilter { get; set; }
+
+        /// <summary>
+        /// Tiêu chí sắp xếp: newest, title, year_desc.
+        /// </summary>
+        public string? SortBy { get; set; }
 
         /// <summary>
         /// Trang hiện tại.

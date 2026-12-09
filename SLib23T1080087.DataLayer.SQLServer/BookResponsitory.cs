@@ -75,6 +75,53 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 parameters.Add("IsActive", filter.IsActive);
             }
 
+            switch (filter.AvailabilityFilter)
+            {
+                case "available":
+                    conditions.Add("""
+                        EXISTS (
+                            SELECT 1
+                            FROM dbo.BookCopies bc
+                            WHERE bc.BookId = b.BookId
+                              AND bc.CopyStatus = 'Available'
+                        )
+                        """);
+                    break;
+
+                case "out_of_stock":
+                    conditions.Add("""
+                        EXISTS (
+                            SELECT 1
+                            FROM dbo.BookCopies bc
+                            WHERE bc.BookId = b.BookId
+                        )
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM dbo.BookCopies bc
+                            WHERE bc.BookId = b.BookId
+                              AND bc.CopyStatus = 'Available'
+                        )
+                        """);
+                    break;
+
+                case "no_copies":
+                    conditions.Add("""
+                        NOT EXISTS (
+                            SELECT 1
+                            FROM dbo.BookCopies bc
+                            WHERE bc.BookId = b.BookId
+                        )
+                        """);
+                    break;
+            }
+
+            var orderByClause = filter.SortBy switch
+            {
+                "title" => "ORDER BY b.Title ASC, b.BookId DESC",
+                "year_desc" => "ORDER BY ISNULL(b.PublicationYear, 0) DESC, b.BookId DESC",
+                _ => "ORDER BY b.BookId DESC"
+            };
+
             var whereClause = conditions.Count > 0
                 ? "WHERE " + string.Join(" AND ", conditions)
                 : string.Empty;
@@ -98,14 +145,23 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 SELECT
                     b.*,
                     p.PublisherName,
-                    l.LanguageName
+                    l.LanguageName,
+                    ISNULL(copyStats.TotalCopies, 0) AS TotalCopies,
+                    ISNULL(copyStats.AvailableCopies, 0) AS AvailableCopies
                 FROM dbo.Books b
                 LEFT JOIN dbo.Publishers p
                     ON b.PublisherId = p.PublisherId
                 LEFT JOIN dbo.Languages l
                     ON b.LanguageId = l.LanguageId
+                OUTER APPLY (
+                    SELECT
+                        COUNT(*) AS TotalCopies,
+                        ISNULL(SUM(CASE WHEN bc.CopyStatus = 'Available' THEN 1 ELSE 0 END), 0) AS AvailableCopies
+                    FROM dbo.BookCopies bc
+                    WHERE bc.BookId = b.BookId
+                ) copyStats
                 {whereClause}
-                ORDER BY b.BookId DESC
+                {orderByClause}
                 OFFSET @Offset ROWS
                 FETCH NEXT @PageSize ROWS ONLY;
                 """;
@@ -252,6 +308,28 @@ namespace SLib23T1080087.DataLayer.SQLServer
                 .Select(x => (string)x.AuthorName).ToList();
 
             return book;
+        }
+
+        public async Task<BookDTO?> GetByIsbnAsync(string isbn, int? excludeBookId = null)
+        {
+            const string sql = """
+                SELECT TOP 1
+                    b.*,
+                    p.PublisherName,
+                    l.LanguageName
+                FROM dbo.Books b
+                LEFT JOIN dbo.Publishers p
+                    ON b.PublisherId = p.PublisherId
+                LEFT JOIN dbo.Languages l
+                    ON b.LanguageId = l.LanguageId
+                WHERE b.ISBN = @ISBN
+                  AND (@ExcludeBookId IS NULL OR b.BookId <> @ExcludeBookId);
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            return await connection.QueryFirstOrDefaultAsync<BookDTO>(
+                sql,
+                new { ISBN = isbn, ExcludeBookId = excludeBookId });
         }
 
         public async Task<int> AddAsync(BookInput input)

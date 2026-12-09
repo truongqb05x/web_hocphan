@@ -205,7 +205,48 @@ namespace SLib23T1080087.BusinessLayer
                     "Hãy thực hiện qua chức năng mượn sách.");
             }
 
+            if ((input.CopyCondition == "Damaged" || input.CopyStatus is "Lost" or "Withdrawn") &&
+                string.IsNullOrWhiteSpace(input.Notes))
+            {
+                throw new Exception(
+                    "Vui lòng nhập ghi chú lý do khi đánh dấu bản sao hư hỏng, mất hoặc ngừng lưu thông.");
+            }
+
             return await _bookCopyResponsitory.UpdateAsync(input);
+        }
+
+        /// <summary>
+        /// Chuyển vị trí lưu trữ hàng loạt cho nhiều bản sao.
+        /// </summary>
+        public async Task<int> BatchUpdateLocationAsync(IEnumerable<int> bookCopyIds, int? locationId)
+        {
+            var ids = (bookCopyIds ?? Enumerable.Empty<int>()).Where(id => id > 0).Distinct().ToList();
+            if (ids.Count == 0)
+                throw new Exception("Vui lòng chọn ít nhất một bản sao.");
+
+            if (locationId.HasValue && locationId <= 0)
+                throw new Exception("Vị trí lưu trữ không hợp lệ.");
+
+            return await _bookCopyResponsitory.BatchUpdateLocationAsync(ids, locationId);
+        }
+
+        /// <summary>
+        /// Thanh lý (ngừng lưu thông) hàng loạt bản sao không ở trạng thái đang mượn.
+        /// </summary>
+        public async Task<int> BatchWithdrawAsync(IEnumerable<int> bookCopyIds, string? reasonNote)
+        {
+            var ids = (bookCopyIds ?? Enumerable.Empty<int>()).Where(id => id > 0).Distinct().ToList();
+            if (ids.Count == 0)
+                throw new Exception("Vui lòng chọn ít nhất một bản sao.");
+
+            var trimmedNote = reasonNote?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(trimmedNote))
+                throw new Exception("Vui lòng nhập lý do thanh lý / ngừng lưu thông.");
+
+            if (trimmedNote.Length > 300)
+                throw new Exception("Lý do thanh lý không được vượt quá 300 ký tự.");
+
+            return await _bookCopyResponsitory.BatchWithdrawAsync(ids, trimmedNote);
         }
 
         /// <summary>

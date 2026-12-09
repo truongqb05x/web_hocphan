@@ -28,5 +28,9 @@ namespace SLib23T1080087.DataLayer.Interfaces
         Task<BookCopyDeleteInfo?> GetDeleteInfoAsync(int bookCopyId);
 
         Task<bool> DeleteAsync(int bookCopyId);
+
+        Task<int> BatchUpdateLocationAsync(IEnumerable<int> bookCopyIds, int? locationId);
+
+        Task<int> BatchWithdrawAsync(IEnumerable<int> bookCopyIds, string reasonNote);
     }
 }

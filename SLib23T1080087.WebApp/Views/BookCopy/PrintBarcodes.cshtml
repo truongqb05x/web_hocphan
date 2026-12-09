@@ -1,0 +1,294 @@
+@model List<SLib23T1080087.Models.DTOs.BookCopyDTO>
+@using SLib23T1080087.WebApp.Helpers
+
+@{
+    ViewData["Title"] = "In tem mã vạch sách";
+    var bookId = ViewBag.BookId as int?;
+    var includeUnavailable = ViewBag.IncludeUnavailable is bool b && b;
+    var selectedIds = ViewBag.SelectedCopyIds as int[] ?? Array.Empty<int>();
+}
+
+<style>
+    .barcode-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+    }
+
+    .barcode-grid.size-small {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    }
+
+    .barcode-grid.size-large {
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    }
+
+    .barcode-label {
+        border: 1px dashed #adb5bd;
+        border-radius: 6px;
+        background: #fff;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .barcode-grid.size-small .barcode-label {
+        min-height: 112px;
+        padding: 6px 8px;
+    }
+
+    .barcode-grid.size-medium .barcode-label {
+        min-height: 140px;
+    }
+
+    .barcode-grid.size-large .barcode-label {
+        min-height: 168px;
+        padding: 12px 14px;
+    }
+
+    .barcode-lib-name {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #495057;
+    }
+
+    .barcode-book-title {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.25;
+        max-height: 2.5em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin: 4px 0;
+        color: #212529;
+    }
+
+    .barcode-svg-wrap {
+        width: 100%;
+        padding: 2px 4px;
+        background: #fff;
+    }
+
+    .barcode-svg {
+        width: 100%;
+        height: 44px;
+        display: block;
+    }
+
+    .barcode-grid.size-small .barcode-svg {
+        height: 36px;
+    }
+
+    .barcode-grid.size-large .barcode-svg {
+        height: 54px;
+    }
+
+    .barcode-code-text {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin-top: 2px;
+        color: #000;
+    }
+
+    .barcode-location {
+        font-size: 10px;
+        color: #6c757d;
+        margin-top: 2px;
+    }
+
+    @@media print {
+        .app-header,
+        .app-sidebar,
+        .app-footer,
+        .no-print {
+            display: none !important;
+        }
+
+        .app-wrapper,
+        .app-main,
+        .app-content,
+        .container-fluid {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+        }
+
+        .barcode-grid {
+            gap: 6mm;
+        }
+
+        .barcode-grid.size-small {
+            grid-template-columns: repeat(3, 50mm);
+        }
+
+        .barcode-grid.size-medium {
+            grid-template-columns: repeat(3, 65mm);
+        }
+
+        .barcode-grid.size-large {
+            grid-template-columns: repeat(2, 80mm);
+        }
+
+        .barcode-label {
+            border: 1px solid #ced4da;
+            border-radius: 0;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="card mb-3 no-print">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h4 class="mb-1">
+                        <i class="bi bi-upc-scan me-1"></i> In tem mã vạch dán sách
+                    </h4>
+                    <div class="text-muted small">
+                        Tổng số tem sẽ in: <strong>@Model.Count</strong> bản sao
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button"
+                            class="btn btn-primary"
+                            onclick="window.print()"
+                            @(Model.Count == 0 ? "disabled" : "")>
+                        <i class="bi bi-printer me-1"></i> In mã vạch
+                    </button>
+
+                    @if (bookId.HasValue && bookId.Value > 0)
+                    {
+                        <a asp-controller="Book"
+                           asp-action="Details"
+                           asp-route-id="@bookId.Value"
+                           class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Quay lại đầu sách
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="BookCopy"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-center border-top pt-3">
+                <div class="col-md-4">
+                    <label for="labelSizeSelect" class="form-label small fw-semibold mb-1">Kích thước tem</label>
+                    <select id="labelSizeSelect" class="form-select form-select-sm">
+                        <option value="size-small">Tem nhỏ (50 x 30 mm)</option>
+                        <option value="size-medium" selected>Tem vừa (65 x 38 mm)</option>
+                        <option value="size-large">Tem lớn (80 x 45 mm)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-8 d-flex flex-wrap gap-3 pt-md-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="toggleLibName" checked />
+                        <label class="form-check-label small" for="toggleLibName">Hiện tên thư viện</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="toggleBookTitle" checked />
+                        <label class="form-check-label small" for="toggleBookTitle">Hiện nhan đề sách</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="toggleLocation" checked />
+                        <label class="form-check-label small" for="toggleLocation">Hiện vị trí kệ</label>
+                    </div>
+
+                    @if (bookId.HasValue && bookId.Value > 0 && selectedIds.Length == 0)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="toggleIncludeUnavailable"
+                                   checked="@includeUnavailable" />
+                            <label class="form-check-label small" for="toggleIncludeUnavailable">
+                                Bao gồm bản sao mất / ngừng lưu thông
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning no-print">
+            Không có bản sao nào phù hợp để in mã vạch.
+        </div>
+    }
+    else
+    {
+        <div id="barcodeGrid" class="barcode-grid size-medium">
+            @foreach (var copy in Model)
+            {
+                <div class="barcode-label">
+                    <div class="barcode-lib-name">THƯ VIỆN SLib</div>
+                    <div class="barcode-book-title" title="@copy.BookTitle">@copy.BookTitle</div>
+                    <div class="barcode-svg-wrap">
+                        @Html.Raw(BarcodeSvgHelper.GenerateCode128Svg(copy.Barcode))
+                    </div>
+                    <div class="barcode-code-text">@copy.Barcode</div>
+                    <div class="barcode-location">
+                        Vị trí: @(string.IsNullOrWhiteSpace(copy.LocationName) ? "Chưa xếp kệ" : copy.LocationName)
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    (() => {
+        const grid = document.getElementById('barcodeGrid');
+        const sizeSelect = document.getElementById('labelSizeSelect');
+        const toggleLibName = document.getElementById('toggleLibName');
+        const toggleBookTitle = document.getElementById('toggleBookTitle');
+        const toggleLocation = document.getElementById('toggleLocation');
+        const toggleIncludeUnavailable = document.getElementById('toggleIncludeUnavailable');
+
+        sizeSelect?.addEventListener('change', () => {
+            if (!grid) return;
+            grid.classList.remove('size-small', 'size-medium', 'size-large');
+            grid.classList.add(sizeSelect.value);
+        });
+
+        function toggleSelector(checkbox, selector) {
+            checkbox?.addEventListener('change', () => {
+                document.querySelectorAll(selector).forEach(el => {
+                    el.classList.toggle('d-none', !checkbox.checked);
+                });
+            });
+        }
+
+        toggleSelector(toggleLibName, '.barcode-lib-name');
+        toggleSelector(toggleBookTitle, '.barcode-book-title');
+        toggleSelector(toggleLocation, '.barcode-location');
+
+        toggleIncludeUnavailable?.addEventListener('change', () => {
+            const url = new URL(window.location.href);
+            url.searchParams.set('includeUnavailable', toggleIncludeUnavailable.checked ? 'true' : 'false');
+            window.location.href = url.toString();
+        });
+    })();
+</script>

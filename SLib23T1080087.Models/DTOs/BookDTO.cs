@@ -1,4 +1,4 @@
-﻿
+
 using SLib23T1080087.Models.Entities;
 
 namespace SLib23T1080087.Models.DTOs
@@ -38,5 +38,15 @@ namespace SLib23T1080087.Models.DTOs
         /// Danh sách tên tác giả của đầu sách.
         /// </summary>
         public List<string> AuthorNames { get; set; } = new();
+
+        /// <summary>
+        /// Tổng số bản sao của đầu sách.
+        /// </summary>
+        public int TotalCopies { get; set; }
+
+        /// <summary>
+        /// Số bản sao đang có sẵn để cho mượn.
+        /// </summary>
+        public int AvailableCopies { get; set; }
     }
 }

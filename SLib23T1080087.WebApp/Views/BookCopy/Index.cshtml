@@ -1,4 +1,4 @@
-﻿@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookCopyDTO>
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookCopyDTO>
 
 @{
     ViewData["Title"] = "Quản lý bản sao sách";
@@ -37,9 +37,20 @@
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success alert-dismissible fade show d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>@TempData["Success"]</span>
+            <div class="d-flex align-items-center gap-2">
+                @if (TempData["BulkPrintBookId"] != null)
+                {
+                    <a asp-action="PrintBarcodes"
+                       asp-route-bookId="@TempData["BulkPrintBookId"]"
+                       class="btn btn-sm btn-dark">
+                        <i class="bi bi-printer me-1"></i>
+                        In ngay mã vạch (@(TempData["BulkPrintCount"] ?? 0) bản sao)
+                    </a>
+                }
+                <button type="button" class="btn-close position-static" data-bs-dismiss="alert"></button>
+            </div>
         </div>
     }
 
@@ -58,6 +69,11 @@
             <a asp-action="Create" class="btn btn-primary">
                 <i class="bi bi-plus-circle"></i> Thêm bản sao
             </a>
+            <a asp-action="PrintBarcodes"
+               asp-route-bookId="@ViewBag.BookId"
+               class="btn btn-outline-dark">
+                <i class="bi bi-upc-scan"></i> In mã vạch
+            </a>
             <a asp-action="CreateBulk" class="btn btn-outline-primary">
                 <i class="bi bi-journals"></i> Thêm hàng loạt
             </a>
@@ -67,19 +83,24 @@
     <!-- Bộ lọc -->
     <div class="card mb-3">
         <div class="card-body">
-            <form asp-action="Index" method="get">
+            <form asp-action="Index" method="get" id="bookCopyFilterForm">
                 <div class="row g-2">
 
                     <div class="col-md-3">
-                        <input type="text"
-                               name="keyword"
-                               value="@ViewBag.Keyword"
-                               class="form-control"
-                               placeholder="Mã vạch hoặc tên đầu sách..." />
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                            <input type="text"
+                                   name="keyword"
+                                   id="copyKeywordFilter"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   placeholder="Quét mã vạch hoặc tên sách..." />
+                        </div>
                     </div>
 
                     <div class="col-md-3">
-                        <select name="bookId" class="form-select">
+                        <select name="bookId" id="copyBookFilter" class="form-select">
                             <option value="">-- Tất cả đầu sách --</option>
                             @foreach (var book in ViewBag.Books)
                             {
@@ -101,7 +122,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <select name="locationId" class="form-select">
+                        <select name="locationId" id="copyLocationFilter" class="form-select">
                             <option value="">-- Vị trí --</option>
                             @foreach (var location in ViewBag.Locations)
                             {
@@ -123,7 +144,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <select name="copyStatus" class="form-select">
+                        <select name="copyStatus" id="copyStatusFilter" class="form-select">
                             <option value="">-- Trạng thái --</option>
                             @foreach (var status in ViewBag.CopyStatuses)
                             {
@@ -144,7 +165,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <select name="copyCondition" class="form-select">
+                        <select name="copyCondition" id="copyConditionFilter" class="form-select">
                             <option value="">-- Tình trạng --</option>
                             @foreach (var condition in ViewBag.CopyConditions)
                             {
@@ -164,16 +185,16 @@
                         </select>
                     </div>
 
-                    <div class="col-md-12 d-flex gap-2 mt-2">
+                    <div class="col-md-12 d-flex justify-content-between align-items-center mt-2">
                         <input type="hidden"
                                name="pageSize"
                                value="@ViewBag.PageSize" />
 
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search"></i> Tìm kiếm
-                        </button>
+                        <small class="text-muted">
+                            Hỗ trợ quét mã vạch trực tiếp hoặc chọn bộ lọc để cập nhật danh sách ngay.
+                        </small>
 
-                        <a asp-action="Index" class="btn btn-secondary">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
                             Làm mới
                         </a>
                     </div>
@@ -183,12 +204,62 @@
         </div>
     </div>
 
+    <!-- Thanh thao tác hàng loạt -->
+    <div id="batchActionBar" class="card border-primary mb-3 d-none">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="fw-semibold text-primary">
+                    Đã chọn <span id="selectedCopyCount">0</span> bản sao
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" id="btnBatchPrint" class="btn btn-sm btn-dark">
+                        <i class="bi bi-printer me-1"></i> In mã vạch đã chọn
+                    </button>
+
+                    <form asp-action="BatchMoveLocation" method="post" id="batchMoveForm" class="d-flex align-items-center gap-1">
+                        @Html.AntiForgeryToken()
+                        <div class="batch-hidden-ids"></div>
+                        <select name="targetLocationId" class="form-select form-select-sm" style="width: 170px;">
+                            <option value="">-- Chuyển về chưa xếp kệ --</option>
+                            @foreach (var location in ViewBag.Locations)
+                            {
+                                <option value="@location.LocationId">@location.LocationName</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            Chuyển kệ
+                        </button>
+                    </form>
+
+                    <form asp-action="BatchWithdraw" method="post" id="batchWithdrawForm" class="d-flex align-items-center gap-1">
+                        @Html.AntiForgeryToken()
+                        <div class="batch-hidden-ids"></div>
+                        <input type="text"
+                               name="reasonNote"
+                               class="form-control form-control-sm"
+                               style="width: 180px;"
+                               maxlength="300"
+                               placeholder="Lý do thanh lý..."
+                               required />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            Thanh lý
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Danh sách bản sao -->
-    <div class="card">
+    <div class="card" id="bookCopyTableContainer">
         <div class="card-body table-responsive">
             <table class="table table-bordered table-hover align-middle">
                 <thead class="table-light">
                     <tr>
+                        <th style="width: 38px;" class="text-center">
+                            <input type="checkbox" id="selectAllCopies" class="form-check-input" title="Chọn tất cả" />
+                        </th>
                         <th>Mã</th>
                         <th>Mã vạch</th>
                         <th>Đầu sách</th>
@@ -197,7 +268,7 @@
                         <th>Giá nhập</th>
                         <th>Tình trạng</th>
                         <th>Trạng thái</th>
-                        <th style="width: 130px;">Thao tác</th>
+                        <th style="width: 155px;">Thao tác</th>
                     </tr>
                 </thead>
 
@@ -207,6 +278,11 @@
                         foreach (var item in Model.Items)
                         {
                             <tr>
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           class="form-check-input copy-row-checkbox"
+                                           value="@item.BookCopyId" />
+                                </td>
                                 <td>@item.BookCopyId</td>
                                 <td>
                                     <strong>@item.Barcode</strong>
@@ -238,6 +314,13 @@
                                     </span>
                                 </td>
                                 <td>
+                                    <a asp-action="PrintBarcodes"
+                                       asp-route-copyIds="@item.BookCopyId"
+                                       class="btn btn-sm btn-outline-dark"
+                                       title="In mã vạch">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+
                                     <a asp-action="Edit"
                                        asp-route-id="@item.BookCopyId"
                                        class="btn btn-sm btn-warning"
@@ -258,7 +341,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="9" class="text-center">
+                            <td colspan="10" class="text-center">
                                 Không tìm thấy bản sao sách.
                             </td>
                         </tr>
@@ -276,58 +359,171 @@
                         Tổng số: <strong>@Model.TotalItems</strong> bản sao
                     </span>
 
-                    <nav>
-                        <ul class="pagination mb-0">
-
-                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                                <a class="page-link"
-                                   asp-action="Index"
-                                   asp-route-keyword="@ViewBag.Keyword"
-                                   asp-route-bookId="@ViewBag.BookId"
-                                   asp-route-locationId="@ViewBag.LocationId"
-                                   asp-route-copyStatus="@ViewBag.CopyStatus"
-                                   asp-route-copyCondition="@ViewBag.CopyCondition"
-                                   asp-route-page="@(Model.Page - 1)"
-                                   asp-route-pageSize="@Model.PageSize">
-                                    Trước
-                                </a>
-                            </li>
-
-                            @for (int i = 1; i <= Model.TotalPages; i++)
+                    @{
+                        var paginationModel = new SLib23T1080087.WebApp.Models.PaginationViewModel
+                        {
+                            CurrentPage = Model.Page,
+                            TotalPages = Model.TotalPages,
+                            Action = nameof(SLib23T1080087.WebApp.Controllers.BookCopyController.Index),
+                            RouteValues = new Dictionary<string, object?>
                             {
-                                <li class="page-item @(i == Model.Page ? "active" : "")">
-                                    <a class="page-link"
-                                       asp-action="Index"
-                                       asp-route-keyword="@ViewBag.Keyword"
-                                       asp-route-bookId="@ViewBag.BookId"
-                                       asp-route-locationId="@ViewBag.LocationId"
-                                       asp-route-copyStatus="@ViewBag.CopyStatus"
-                                       asp-route-copyCondition="@ViewBag.CopyCondition"
-                                       asp-route-page="@i"
-                                       asp-route-pageSize="@Model.PageSize">
-                                        @i
-                                    </a>
-                                </li>
+                                ["keyword"] = ViewBag.Keyword,
+                                ["bookId"] = ViewBag.BookId,
+                                ["locationId"] = ViewBag.LocationId,
+                                ["copyStatus"] = ViewBag.CopyStatus,
+                                ["copyCondition"] = ViewBag.CopyCondition,
+                                ["pageSize"] = Model.PageSize
                             }
-
-                            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                                <a class="page-link"
-                                   asp-action="Index"
-                                   asp-route-keyword="@ViewBag.Keyword"
-                                   asp-route-bookId="@ViewBag.BookId"
-                                   asp-route-locationId="@ViewBag.LocationId"
-                                   asp-route-copyStatus="@ViewBag.CopyStatus"
-                                   asp-route-copyCondition="@ViewBag.CopyCondition"
-                                   asp-route-page="@(Model.Page + 1)"
-                                   asp-route-pageSize="@Model.PageSize">
-                                    Sau
-                                </a>
-                            </li>
-
-                        </ul>
-                    </nav>
+                        };
+                    }
+                    <partial name="_Pagination" model="paginationModel" />
                 </div>
             </div>
         }
     </div>
 </div>
+
+<script>
+    (() => {
+        const form = document.getElementById('bookCopyFilterForm');
+        const keywordInput = document.getElementById('copyKeywordFilter');
+        const bookSelect = document.getElementById('copyBookFilter');
+        const locationSelect = document.getElementById('copyLocationFilter');
+        const statusSelect = document.getElementById('copyStatusFilter');
+        const conditionSelect = document.getElementById('copyConditionFilter');
+        const tableContainer = document.getElementById('bookCopyTableContainer');
+
+        const batchBar = document.getElementById('batchActionBar');
+        const selectedCountEl = document.getElementById('selectedCopyCount');
+        const btnBatchPrint = document.getElementById('btnBatchPrint');
+        const batchMoveForm = document.getElementById('batchMoveForm');
+        const batchWithdrawForm = document.getElementById('batchWithdrawForm');
+
+        if (!form || !tableContainer) return;
+
+        let debounceTimer = null;
+        let currentController = null;
+
+        function getCheckedIds() {
+            return Array.from(tableContainer.querySelectorAll('.copy-row-checkbox:checked'))
+                .map(cb => cb.value);
+        }
+
+        function syncBatchBar() {
+            const ids = getCheckedIds();
+            if (selectedCountEl) selectedCountEl.textContent = String(ids.length);
+            batchBar?.classList.toggle('d-none', ids.length === 0);
+
+            document.querySelectorAll('.batch-hidden-ids').forEach(container => {
+                container.innerHTML = '';
+                ids.forEach(id => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'copyIds';
+                    input.value = id;
+                    container.appendChild(input);
+                });
+            });
+        }
+
+        function buildUrl(page) {
+            const url = new URL(form.action, window.location.origin);
+            const formData = new FormData(form);
+            for (const [key, value] of formData.entries()) {
+                const trimmed = String(value).trim();
+                if (trimmed !== '') {
+                    url.searchParams.set(key, trimmed);
+                }
+            }
+            if (page && page > 1) {
+                url.searchParams.set('page', String(page));
+            }
+            return url;
+        }
+
+        async function loadCopies(targetUrl) {
+            if (currentController) {
+                currentController.abort();
+            }
+            currentController = new AbortController();
+
+            try {
+                const response = await fetch(targetUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: currentController.signal
+                });
+
+                if (!response.ok) return;
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextContainer = doc.getElementById('bookCopyTableContainer');
+                if (nextContainer) {
+                    tableContainer.innerHTML = nextContainer.innerHTML;
+                    window.history.replaceState({}, '', targetUrl.toString());
+                    syncBatchBar();
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Lỗi khi lọc danh sách bản sao:', err);
+                }
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            loadCopies(buildUrl(1));
+        });
+
+        keywordInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                loadCopies(buildUrl(1));
+            }, 250);
+        });
+
+        [bookSelect, locationSelect, statusSelect, conditionSelect].forEach(select => {
+            select?.addEventListener('change', () => {
+                clearTimeout(debounceTimer);
+                loadCopies(buildUrl(1));
+            });
+        });
+
+        tableContainer.addEventListener('change', (e) => {
+            if (e.target.id === 'selectAllCopies') {
+                const checked = e.target.checked;
+                tableContainer.querySelectorAll('.copy-row-checkbox').forEach(cb => {
+                    cb.checked = checked;
+                });
+                syncBatchBar();
+            } else if (e.target.classList.contains('copy-row-checkbox')) {
+                syncBatchBar();
+            }
+        });
+
+        tableContainer.addEventListener('click', (e) => {
+            const pageLink = e.target.closest('.pagination a.page-link');
+            if (!pageLink) return;
+            e.preventDefault();
+            loadCopies(new URL(pageLink.href, window.location.origin));
+        });
+
+        btnBatchPrint?.addEventListener('click', () => {
+            const ids = getCheckedIds();
+            if (ids.length === 0) return;
+            const url = new URL('@Url.Action("PrintBarcodes", "BookCopy")', window.location.origin);
+            ids.forEach(id => url.searchParams.append('copyIds', id));
+            window.location.href = url.toString();
+        });
+
+        [batchMoveForm, batchWithdrawForm].forEach(batchForm => {
+            batchForm?.addEventListener('submit', (e) => {
+                syncBatchBar();
+                if (getCheckedIds().length === 0) {
+                    e.preventDefault();
+                }
+            });
+        });
+    })();
+</script>

@@ -43,8 +43,24 @@
     </div>
 
     <div class="col-md-4">
-        <label asp-for="ISBN" class="form-label">ISBN</label>
-        <input asp-for="ISBN" class="form-control" maxlength="20" />
+        <label asp-for="ISBN" class="form-label">Mã vạch</label>
+        <div class="input-group">
+            <input asp-for="ISBN"
+                   class="form-control"
+                   maxlength="20"
+                   placeholder="Nhập hoặc quét mã vạch (ISBN)..."
+                   data-check-url="@Url.Action("CheckIsbn", "Book")"
+                   data-lookup-url="@Url.Action("LookupIsbn", "Book")"
+                   data-book-id="@Model.BookId" />
+            <button type="button"
+                    id="btnLookupIsbn"
+                    class="btn btn-outline-primary"
+                    title="Tra cứu thông tin sách theo mã vạch">
+                <i class="bi bi-cloud-download"></i> Tra cứu
+            </button>
+        </div>
+        <div id="isbnDuplicateWarning" class="small text-warning-emphasis mt-1 d-none"></div>
+        <div id="isbnLookupFeedback" class="small mt-1 d-none"></div>
     </div>
 
     <div class="col-md-4">
@@ -645,6 +661,130 @@
                     }
                 });
             }
+        }
+
+        const isbnInput = document.getElementById('ISBN');
+        const btnLookupIsbn = document.getElementById('btnLookupIsbn');
+        const isbnDuplicateWarning = document.getElementById('isbnDuplicateWarning');
+        const isbnLookupFeedback = document.getElementById('isbnLookupFeedback');
+
+        if (isbnInput) {
+            let isbnTimer = null;
+
+            async function checkDuplicateIsbn() {
+                const value = isbnInput.value.trim();
+                if (!value) {
+                    isbnDuplicateWarning?.classList.add('d-none');
+                    return;
+                }
+
+                const checkUrl = isbnInput.dataset.checkUrl;
+                const bookId = isbnInput.dataset.bookId || '0';
+                if (!checkUrl) return;
+
+                try {
+                    const url = new URL(checkUrl, window.location.origin);
+                    url.searchParams.set('isbn', value);
+                    if (bookId !== '0') {
+                        url.searchParams.set('excludeBookId', bookId);
+                    }
+
+                    const res = await fetch(url.toString());
+                    const data = await res.json();
+                    if (data.exists && isbnDuplicateWarning) {
+                        const detailUrl = `/Book/Details/${data.bookId}`;
+                        isbnDuplicateWarning.innerHTML =
+                            `<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>` +
+                            `Mã vạch đã tồn tại ở đầu sách <a href="${detailUrl}" target="_blank" class="fw-semibold">${data.title}</a>. ` +
+                            `Bạn có thể thêm bản sao cho đầu sách đó.`;
+                        isbnDuplicateWarning.classList.remove('d-none');
+                    } else {
+                        isbnDuplicateWarning?.classList.add('d-none');
+                    }
+                } catch {
+                    // ignore transient check failure
+                }
+            }
+
+            isbnInput.addEventListener('input', () => {
+                clearTimeout(isbnTimer);
+                isbnTimer = setTimeout(checkDuplicateIsbn, 350);
+            });
+            isbnInput.addEventListener('blur', checkDuplicateIsbn);
+
+            btnLookupIsbn?.addEventListener('click', async () => {
+                const value = isbnInput.value.trim();
+                const lookupUrl = isbnInput.dataset.lookupUrl;
+                if (!lookupUrl) return;
+
+                if (!value) {
+                    if (isbnLookupFeedback) {
+                        isbnLookupFeedback.textContent = 'Vui lòng nhập mã vạch trước khi tra cứu.';
+                        isbnLookupFeedback.className = 'small mt-1 text-danger';
+                    }
+                    isbnInput.focus();
+                    return;
+                }
+
+                btnLookupIsbn.disabled = true;
+                if (isbnLookupFeedback) {
+                    isbnLookupFeedback.textContent = 'Đang tra cứu thông tin mã vạch...';
+                    isbnLookupFeedback.className = 'small mt-1 text-muted';
+                }
+
+                try {
+                    const url = new URL(lookupUrl, window.location.origin);
+                    url.searchParams.set('isbn', value);
+                    const res = await fetch(url.toString());
+                    const data = await res.json().catch(() => ({}));
+
+                    if (!res.ok) {
+                        if (isbnLookupFeedback) {
+                            isbnLookupFeedback.textContent = data.message || 'Không tìm thấy thông tin ISBN.';
+                            isbnLookupFeedback.className = 'small mt-1 text-danger';
+                        }
+                        return;
+                    }
+
+                    const titleInput = document.getElementById('Title');
+                    const subtitleInput = document.getElementById('Subtitle');
+                    const yearInput = document.getElementById('PublicationYear');
+                    const pageCountInput = document.getElementById('PageCount');
+
+                    if (titleInput && !titleInput.value.trim() && data.title) {
+                        titleInput.value = data.title;
+                    }
+                    if (subtitleInput && !subtitleInput.value.trim() && data.subtitle) {
+                        subtitleInput.value = data.subtitle;
+                    }
+                    if (yearInput && !yearInput.value && data.publishYear) {
+                        yearInput.value = data.publishYear;
+                    }
+                    if (pageCountInput && !pageCountInput.value && data.pageCount) {
+                        pageCountInput.value = data.pageCount;
+                    }
+
+                    const extras = [];
+                    if (data.publisherName) extras.push(`NXB: ${data.publisherName}`);
+                    if (Array.isArray(data.authors) && data.authors.length > 0) {
+                        extras.push(`Tác giả: ${data.authors.join(', ')}`);
+                    }
+
+                    if (isbnLookupFeedback) {
+                        isbnLookupFeedback.textContent = extras.length > 0
+                            ? `Đã điền thông tin từ mã vạch (${extras.join(' | ')}).`
+                            : 'Đã điền thông tin từ mã vạch.';
+                        isbnLookupFeedback.className = 'small mt-1 text-success';
+                    }
+                } catch {
+                    if (isbnLookupFeedback) {
+                        isbnLookupFeedback.textContent = 'Lỗi kết nối khi tra cứu mã vạch.';
+                        isbnLookupFeedback.className = 'small mt-1 text-danger';
+                    }
+                } finally {
+                    btnLookupIsbn.disabled = false;
+                }
+            });
         }
     })();
 </script>

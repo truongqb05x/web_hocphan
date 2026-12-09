@@ -388,5 +388,46 @@ namespace SLib23T1080087.DataLayer.SQLServer
 
             return affected > 0;
         }
+
+        public async Task<int> BatchUpdateLocationAsync(IEnumerable<int> bookCopyIds, int? locationId)
+        {
+            var ids = bookCopyIds.Distinct().ToArray();
+            if (ids.Length == 0)
+                return 0;
+
+            const string sql = """
+                UPDATE dbo.BookCopies
+                SET
+                    LocationId = @LocationId,
+                    UpdatedAt = SYSDATETIME()
+                WHERE BookCopyId IN @Ids;
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            return await connection.ExecuteAsync(sql, new { Ids = ids, LocationId = locationId });
+        }
+
+        public async Task<int> BatchWithdrawAsync(IEnumerable<int> bookCopyIds, string reasonNote)
+        {
+            var ids = bookCopyIds.Distinct().ToArray();
+            if (ids.Length == 0)
+                return 0;
+
+            const string sql = """
+                UPDATE dbo.BookCopies
+                SET
+                    CopyStatus = 'Withdrawn',
+                    Notes = CASE
+                        WHEN Notes IS NULL OR LTRIM(RTRIM(Notes)) = '' THEN @ReasonNote
+                        ELSE Notes + ' | Thanh lý: ' + @ReasonNote
+                    END,
+                    UpdatedAt = SYSDATETIME()
+                WHERE BookCopyId IN @Ids
+                  AND CopyStatus <> 'OnLoan';
+                """;
+
+            using var connection = _dbHelper.GetConnection();
+            return await connection.ExecuteAsync(sql, new { Ids = ids, ReasonNote = reasonNote });
+        }
     }
 }

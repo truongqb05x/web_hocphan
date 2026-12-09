@@ -1,4 +1,5 @@
 @model SLib23T1080087.Models.DTOs.BookDetailDTO
+@using SLib23T1080087.WebApp.Helpers
 
 @{
     var book = Model.Book;
@@ -118,6 +119,16 @@
                class="btn btn-outline-primary">
                 <i class="bi bi-collection"></i> Nhập lô bản sao
             </a>
+
+            @if (Model.Copies.Any())
+            {
+                <a asp-controller="BookCopy"
+                   asp-action="PrintBarcodes"
+                   asp-route-bookId="@book.BookId"
+                   class="btn btn-outline-dark">
+                    <i class="bi bi-upc-scan"></i> In mã vạch
+                </a>
+            }
 
             <a asp-action="Delete"
                asp-route-id="@book.BookId"
@@ -338,6 +349,14 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 @if (Model.Copies.Any())
                 {
+                    <button type="button"
+                            id="btnPrintSelectedBarcodes"
+                            data-print-url="@Url.Action("PrintBarcodes", "BookCopy", new { bookId = book.BookId })"
+                            class="btn btn-sm btn-dark">
+                        <i class="bi bi-printer me-1"></i>
+                        <span id="printSelectedLabel">In mã vạch</span>
+                    </button>
+
                     <input type="text"
                            id="copyQuickFilter"
                            class="form-control form-control-sm"
@@ -367,6 +386,15 @@
             <table class="table table-bordered table-hover align-middle mb-0" id="bookCopiesTable">
                 <thead class="table-light">
                     <tr>
+                        <th style="width: 38px;" class="text-center">
+                            @if (Model.Copies.Any())
+                            {
+                                <input type="checkbox"
+                                       id="selectAllCopies"
+                                       class="form-check-input"
+                                       title="Chọn tất cả" />
+                            }
+                        </th>
                         <th style="width: 70px;">Mã</th>
                         <th>Mã vạch</th>
                         <th>Vị trí lưu trữ</th>
@@ -375,14 +403,14 @@
                         <th>Tình trạng</th>
                         <th>Trạng thái lưu thông</th>
                         <th>Ghi chú</th>
-                        <th style="width: 110px;">Thao tác</th>
+                        <th style="width: 145px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (!Model.Copies.Any())
                     {
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-4">
+                            <td colspan="10" class="text-center text-muted py-4">
                                 <div class="mb-2">Đầu sách này chưa có bản sao vật lý nào trong kho.</div>
                                 <a asp-controller="BookCopy"
                                    asp-action="Create"
@@ -399,8 +427,18 @@
                         {
                             <tr data-search="@($"{copy.Barcode} {copy.LocationName} {copy.Notes}".ToLowerInvariant())"
                                 data-status="@copy.CopyStatus">
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           class="form-check-input copy-select-checkbox"
+                                           value="@copy.BookCopyId" />
+                                </td>
                                 <td>@copy.BookCopyId</td>
-                                <td class="font-monospace fw-semibold">@copy.Barcode</td>
+                                <td>
+                                    <div style="width: 120px;" class="mb-1">
+                                        @Html.Raw(BarcodeSvgHelper.GenerateCode128Svg(copy.Barcode, 26))
+                                    </div>
+                                    <div class="font-monospace fw-semibold small">@copy.Barcode</div>
+                                </td>
                                 <td>@(copy.LocationName ?? "Chưa xác định")</td>
                                 <td>@(copy.AcquisitionDate?.ToString("dd/MM/yyyy") ?? "—")</td>
                                 <td>@(copy.AcquisitionPrice?.ToString("N0") ?? "—")</td>
@@ -425,6 +463,14 @@
                                     }
                                 </td>
                                 <td>
+                                    <a asp-controller="BookCopy"
+                                       asp-action="PrintBarcodes"
+                                       asp-route-bookId="@book.BookId"
+                                       asp-route-copyIds="@copy.BookCopyId"
+                                       class="btn btn-sm btn-outline-dark"
+                                       title="In mã vạch bản sao này">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
                                     <a asp-controller="BookCopy"
                                        asp-action="Edit"
                                        asp-route-id="@copy.BookCopyId"
@@ -456,6 +502,41 @@
             const keywordInput = document.getElementById('copyQuickFilter');
             const statusSelect = document.getElementById('copyStatusFilter');
             const rows = Array.from(document.querySelectorAll('#bookCopiesTable tbody tr[data-status]'));
+            const selectAll = document.getElementById('selectAllCopies');
+            const checkboxes = Array.from(document.querySelectorAll('.copy-select-checkbox'));
+            const btnPrint = document.getElementById('btnPrintSelectedBarcodes');
+            const printLabel = document.getElementById('printSelectedLabel');
+
+            function updatePrintLabel() {
+                const count = checkboxes.filter(cb => cb.checked).length;
+                if (printLabel) {
+                    printLabel.textContent = count > 0
+                        ? `In mã vạch (${count})`
+                        : 'In mã vạch';
+                }
+            }
+
+            selectAll?.addEventListener('change', () => {
+                rows.forEach(row => {
+                    if (!row.classList.contains('d-none')) {
+                        const cb = row.querySelector('.copy-select-checkbox');
+                        if (cb) cb.checked = selectAll.checked;
+                    }
+                });
+                updatePrintLabel();
+            });
+
+            checkboxes.forEach(cb => cb.addEventListener('change', updatePrintLabel));
+
+            btnPrint?.addEventListener('click', () => {
+                const baseUrl = btnPrint.dataset.printUrl;
+                if (!baseUrl) return;
+                const url = new URL(baseUrl, window.location.origin);
+                checkboxes
+                    .filter(cb => cb.checked)
+                    .forEach(cb => url.searchParams.append('copyIds', cb.value));
+                window.location.href = url.toString();
+            });
 
             function applyFilter() {
                 const keyword = (keywordInput?.value || '').trim().toLowerCase();

@@ -21,6 +21,11 @@ namespace SLib23T1080087.DataLayer.Interfaces
         Task<BookDTO?> GetAsync(int bookId);
 
         /// <summary>
+        /// Tìm đầu sách theo ISBN để kiểm tra trùng lặp.
+        /// </summary>
+        Task<BookDTO?> GetByIsbnAsync(string isbn, int? excludeBookId = null);
+
+        /// <summary>
         /// Thêm đầu sách và các liên kết tác giả, thể loại.
         /// </summary>
         Task<int> AddAsync(BookInput input);

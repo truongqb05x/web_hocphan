@@ -37,17 +37,22 @@
 
     <div class="card mb-3">
         <div class="card-body">
-            <form asp-action="Index" method="get">
+            <form asp-action="Index" method="get" id="bookFilterForm">
                 <div class="row g-2">
-                    <div class="col-md-3">
-                        <input name="keyword"
-                               value="@ViewBag.Keyword"
-                               class="form-control"
-                               placeholder="Tìm theo nhan đề chính hoặc phụ..." />
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input name="keyword"
+                                   id="keywordFilter"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   placeholder="Tìm theo nhan đề chính hoặc phụ..." />
+                        </div>
                     </div>
 
                     <div class="col-md-2">
-                        <select name="categoryId" class="form-select">
+                        <select name="categoryId" id="categoryFilter" class="form-select">
                             <option value="">-- Tất cả thể loại --</option>
                             @foreach (var item in categories)
                             {
@@ -69,7 +74,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <select name="authorId" class="form-select">
+                        <select name="authorId" id="authorFilter" class="form-select">
                             <option value="">-- Tất cả tác giả --</option>
                             @foreach (var item in authors)
                             {
@@ -91,7 +96,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <select name="isActive" class="form-select">
+                        <select name="isActive" id="statusFilter" class="form-select">
                             <option value="">-- Tất cả trạng thái --</option>
                             <option value="true"
                                     selected="@(ViewBag.IsActive is bool active1 && active1)">
@@ -104,28 +109,52 @@
                         </select>
                     </div>
 
-                    <div class="col-md-1">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-search"></i>
-                        </button>
-                    </div>
-
                     <div class="col-md-2">
                         <a asp-action="Index" class="btn btn-outline-secondary w-100">
                             Làm mới
                         </a>
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="availabilityFilter" id="availabilityFilter" class="form-select form-select-sm">
+                            <option value="">-- Tất cả tồn kho --</option>
+                            <option value="available" selected="@(ViewBag.AvailabilityFilter as string == "available")">
+                                Còn bản sao có sẵn
+                            </option>
+                            <option value="out_of_stock" selected="@(ViewBag.AvailabilityFilter as string == "out_of_stock")">
+                                Đã hết bản khả dụng
+                            </option>
+                            <option value="no_copies" selected="@(ViewBag.AvailabilityFilter as string == "no_copies")">
+                                Chưa có bản sao
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="sortBy" id="sortByFilter" class="form-select form-select-sm">
+                            <option value="newest" selected="@(string.IsNullOrEmpty(ViewBag.SortBy as string) || ViewBag.SortBy as string == "newest")">
+                                Sắp xếp: Mới thêm gần đây
+                            </option>
+                            <option value="title" selected="@(ViewBag.SortBy as string == "title")">
+                                Sắp xếp: Nhan đề A–Z
+                            </option>
+                            <option value="year_desc" selected="@(ViewBag.SortBy as string == "year_desc")">
+                                Sắp xếp: Năm xuất bản mới nhất
+                            </option>
+                        </select>
                     </div>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="bookTableContainer">
         <div class="card-body table-responsive">
             <table class="table table-bordered table-hover align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>Mã</th>
+                        <th style="width: 56px;">Bìa</th>
                         <th>ISBN</th>
                         <th>Nhan đề chính</th>
                         <th>Nhan đề phụ</th>
@@ -133,6 +162,7 @@
                         <th>Thể loại</th>
                         <th>Nhà xuất bản</th>
                         <th>Năm XB</th>
+                        <th>Bản sao</th>
                         <th>Trạng thái</th>
                         <th style="width: 155px">Thao tác</th>
                     </tr>
@@ -141,7 +171,7 @@
                     @if (!Model.Items.Any())
                     {
                         <tr>
-                            <td colspan="10" class="text-center text-muted">
+                            <td colspan="12" class="text-center text-muted">
                                 Không tìm thấy đầu sách nào.
                             </td>
                         </tr>
@@ -152,6 +182,19 @@
                         {
                             <tr>
                                 <td>@book.BookId</td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrWhiteSpace(book.CoverImagePath))
+                                    {
+                                        <img src="@book.CoverImagePath"
+                                             alt="@book.Title"
+                                             style="width: 36px; height: 48px; object-fit: cover;"
+                                             class="rounded border" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small"><i class="bi bi-book"></i></span>
+                                    }
+                                </td>
                                 <td>@book.ISBN</td>
                                 <td>
                                     <a asp-action="Details"
@@ -175,6 +218,24 @@
                                 <td>@string.Join(", ", book.CategoryNames)</td>
                                 <td>@book.PublisherName</td>
                                 <td>@book.PublicationYear</td>
+                                <td class="text-nowrap">
+                                    @if (book.TotalCopies == 0)
+                                    {
+                                        <span class="badge bg-light text-muted border">0 / 0</span>
+                                    }
+                                    else if (book.AvailableCopies > 0)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            @book.AvailableCopies / @book.TotalCopies có sẵn
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                            0 / @book.TotalCopies có sẵn
+                                        </span>
+                                    }
+                                </td>
                                 <td>
                                     @if (book.IsActive)
                                     {
@@ -219,41 +280,113 @@
                 Tổng số: <strong>@Model.TotalItems</strong> đầu sách
             </span>
 
-            <nav>
-                <ul class="pagination mb-0">
-                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-action="Index"
-                           asp-route-page="@(Model.Page - 1)"
-                           asp-route-pageSize="@Model.PageSize"
-                           asp-route-keyword="@ViewBag.Keyword"
-                           asp-route-categoryId="@ViewBag.CategoryId"
-                           asp-route-authorId="@ViewBag.AuthorId"
-                           asp-route-isActive="@ViewBag.IsActive">
-                            Trước
-                        </a>
-                    </li>
-
-                    <li class="page-item active">
-                        <span class="page-link">
-                            @Model.Page / @Model.TotalPages
-                        </span>
-                    </li>
-
-                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-action="Index"
-                           asp-route-page="@(Model.Page + 1)"
-                           asp-route-pageSize="@Model.PageSize"
-                           asp-route-keyword="@ViewBag.Keyword"
-                           asp-route-categoryId="@ViewBag.CategoryId"
-                           asp-route-authorId="@ViewBag.AuthorId"
-                           asp-route-isActive="@ViewBag.IsActive">
-                            Sau
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+            @{
+                var paginationModel = new SLib23T1080087.WebApp.Models.PaginationViewModel
+                {
+                    CurrentPage = Model.Page,
+                    TotalPages = Model.TotalPages,
+                    Action = nameof(SLib23T1080087.WebApp.Controllers.BookController.Index),
+                    RouteValues = new Dictionary<string, object?>
+                    {
+                        ["keyword"] = ViewBag.Keyword,
+                        ["categoryId"] = ViewBag.CategoryId,
+                        ["authorId"] = ViewBag.AuthorId,
+                        ["isActive"] = ViewBag.IsActive,
+                        ["availabilityFilter"] = ViewBag.AvailabilityFilter,
+                        ["sortBy"] = ViewBag.SortBy,
+                        ["pageSize"] = Model.PageSize
+                    }
+                };
+            }
+            <partial name="_Pagination" model="paginationModel" />
         </div>
     </div>
 </div>
+
+<script>
+    (() => {
+        const form = document.getElementById('bookFilterForm');
+        const keywordInput = document.getElementById('keywordFilter');
+        const categorySelect = document.getElementById('categoryFilter');
+        const authorSelect = document.getElementById('authorFilter');
+        const statusSelect = document.getElementById('statusFilter');
+        const availabilitySelect = document.getElementById('availabilityFilter');
+        const sortBySelect = document.getElementById('sortByFilter');
+        const tableContainer = document.getElementById('bookTableContainer');
+
+        if (!form || !tableContainer) return;
+
+        let debounceTimer = null;
+        let currentController = null;
+
+        function buildUrl(page) {
+            const url = new URL(form.action, window.location.origin);
+            const formData = new FormData(form);
+            for (const [key, value] of formData.entries()) {
+                const trimmed = String(value).trim();
+                if (trimmed !== '') {
+                    url.searchParams.set(key, trimmed);
+                }
+            }
+            if (page && page > 1) {
+                url.searchParams.set('page', String(page));
+            }
+            return url;
+        }
+
+        async function loadBooks(targetUrl) {
+            if (currentController) {
+                currentController.abort();
+            }
+            currentController = new AbortController();
+
+            try {
+                const response = await fetch(targetUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: currentController.signal
+                });
+
+                if (!response.ok) return;
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextContainer = doc.getElementById('bookTableContainer');
+                if (nextContainer) {
+                    tableContainer.innerHTML = nextContainer.innerHTML;
+                    window.history.replaceState({}, '', targetUrl.toString());
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Lỗi khi lọc danh sách đầu sách:', err);
+                }
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            loadBooks(buildUrl(1));
+        });
+
+        keywordInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                loadBooks(buildUrl(1));
+            }, 250);
+        });
+
+        [categorySelect, authorSelect, statusSelect, availabilitySelect, sortBySelect].forEach(select => {
+            select?.addEventListener('change', () => {
+                clearTimeout(debounceTimer);
+                loadBooks(buildUrl(1));
+            });
+        });
+
+        tableContainer.addEventListener('click', (e) => {
+            const pageLink = e.target.closest('.pagination a.page-link');
+            if (!pageLink) return;
+            e.preventDefault();
+            loadBooks(new URL(pageLink.href, window.location.origin));
+        });
+    })();
+</script>

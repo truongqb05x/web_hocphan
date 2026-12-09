@@ -64,9 +64,28 @@ namespace SLib23T1080087.BusinessLayer
             };
         }
 
+        public async Task<BookDTO?> FindByIsbnAsync(string? isbn, int? excludeBookId = null)
+        {
+            var trimmed = isbn?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed))
+                return null;
+
+            return await _bookResponsitory.GetByIsbnAsync(trimmed, excludeBookId);
+        }
+
         public async Task<int> AddAsync(BookInput input)
         {
             ValidateBook(input);
+
+            if (!string.IsNullOrWhiteSpace(input.ISBN))
+            {
+                var duplicate = await _bookResponsitory.GetByIsbnAsync(input.ISBN);
+                if (duplicate != null)
+                {
+                    throw new Exception(
+                        $"ISBN \"{input.ISBN}\" đã tồn tại ở đầu sách \"{duplicate.Title}\" (#{duplicate.BookId}).");
+                }
+            }
 
             return await _bookResponsitory.AddAsync(input);
         }
@@ -83,6 +102,16 @@ namespace SLib23T1080087.BusinessLayer
 
             if (existingBook == null)
                 throw new Exception("Đầu sách không tồn tại.");
+
+            if (!string.IsNullOrWhiteSpace(input.ISBN))
+            {
+                var duplicate = await _bookResponsitory.GetByIsbnAsync(input.ISBN, input.BookId);
+                if (duplicate != null)
+                {
+                    throw new Exception(
+                        $"ISBN \"{input.ISBN}\" đã tồn tại ở đầu sách \"{duplicate.Title}\" (#{duplicate.BookId}).");
+                }
+            }
 
             return await _bookResponsitory.UpdateAsync(input);
         }

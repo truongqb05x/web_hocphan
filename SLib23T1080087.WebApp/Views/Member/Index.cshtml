@@ -1,4 +1,4 @@
-﻿@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.MemberDTO>
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.MemberDTO>
 
 @using Microsoft.AspNetCore.Mvc.Rendering
 
@@ -288,50 +288,22 @@
                     Trang <strong>@Model.Page</strong> / <strong>@Model.TotalPages</strong>
                 </span>
 
-                <nav>
-                    <ul class="pagination pagination-sm mb-0">
-
-                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                            <a class="page-link"
-                               asp-action="Index"
-                               asp-route-keyword="@ViewBag.Keyword"
-                               asp-route-memberTypeId="@ViewBag.MemberTypeId"
-                               asp-route-memberStatus="@ViewBag.MemberStatus"
-                               asp-route-page="@(Model.Page - 1)"
-                               asp-route-pageSize="@Model.PageSize">
-                                Trước
-                            </a>
-                        </li>
-
-                        @for (int i = 1; i <= Model.TotalPages; i++)
+                @{
+                    var paginationModel = new SLib23T1080087.WebApp.Models.PaginationViewModel
+                    {
+                        CurrentPage = Model.Page,
+                        TotalPages = Model.TotalPages,
+                        Action = nameof(SLib23T1080087.WebApp.Controllers.MemberController.Index),
+                        RouteValues = new Dictionary<string, object?>
                         {
-                            <li class="page-item @(i == Model.Page ? "active" : "")">
-                                <a class="page-link"
-                                   asp-action="Index"
-                                   asp-route-keyword="@ViewBag.Keyword"
-                                   asp-route-memberTypeId="@ViewBag.MemberTypeId"
-                                   asp-route-memberStatus="@ViewBag.MemberStatus"
-                                   asp-route-page="@i"
-                                   asp-route-pageSize="@Model.PageSize">
-                                    @i
-                                </a>
-                            </li>
+                            ["keyword"] = ViewBag.Keyword,
+                            ["memberTypeId"] = ViewBag.MemberTypeId,
+                            ["memberStatus"] = ViewBag.MemberStatus,
+                            ["pageSize"] = Model.PageSize
                         }
-
-                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                            <a class="page-link"
-                               asp-action="Index"
-                               asp-route-keyword="@ViewBag.Keyword"
-                               asp-route-memberTypeId="@ViewBag.MemberTypeId"
-                               asp-route-memberStatus="@ViewBag.MemberStatus"
-                               asp-route-page="@(Model.Page + 1)"
-                               asp-route-pageSize="@Model.PageSize">
-                                Sau
-                            </a>
-                        </li>
-
-                    </ul>
-                </nav>
+                    };
+                }
+                <partial name="_Pagination" model="paginationModel" />
 
             </div>
         </div>
