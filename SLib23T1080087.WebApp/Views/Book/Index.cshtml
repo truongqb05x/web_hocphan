@@ -1,4 +1,4 @@
-﻿@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookDTO>
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.BookDTO>
 
 @{
     ViewData["Title"] = "Quản lý đầu sách";
@@ -134,7 +134,7 @@
                         <th>Nhà xuất bản</th>
                         <th>Năm XB</th>
                         <th>Trạng thái</th>
-                        <th style="width: 130px">Thao tác</th>
+                        <th style="width: 155px">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -154,7 +154,11 @@
                                 <td>@book.BookId</td>
                                 <td>@book.ISBN</td>
                                 <td>
-                                    <strong>@book.Title</strong>
+                                    <a asp-action="Details"
+                                       asp-route-id="@book.BookId"
+                                       class="fw-bold text-decoration-none">
+                                        @book.Title
+                                    </a>
                                 </td>
 
                                 <td>
@@ -182,6 +186,13 @@
                                     }
                                 </td>
                                 <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@book.BookId"
+                                       class="btn btn-sm btn-info text-white"
+                                       title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
                                     <a asp-action="Edit"
                                        asp-route-id="@book.BookId"
                                        class="btn btn-sm btn-warning"

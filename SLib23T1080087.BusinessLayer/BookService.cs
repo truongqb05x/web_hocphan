@@ -11,10 +11,14 @@ namespace SLib23T1080087.BusinessLayer
     public class BookService
     {
         private readonly IBookResponsitory _bookResponsitory;
+        private readonly IBookCopyResponsitory _bookCopyResponsitory;
 
-        public BookService(IBookResponsitory bookResponsitory)
+        public BookService(
+            IBookResponsitory bookResponsitory,
+            IBookCopyResponsitory bookCopyResponsitory)
         {
             _bookResponsitory = bookResponsitory;
+            _bookCopyResponsitory = bookCopyResponsitory;
         }
 
         public async Task<PagedResult<BookDTO>> SearchAsync(
@@ -35,6 +39,29 @@ namespace SLib23T1080087.BusinessLayer
                 throw new Exception("Mã đầu sách không hợp lệ.");
 
             return await _bookResponsitory.GetAsync(bookId);
+        }
+
+        public async Task<BookDetailDTO?> GetDetailAsync(int bookId)
+        {
+            if (bookId <= 0)
+                throw new Exception("Mã đầu sách không hợp lệ.");
+
+            var book = await _bookResponsitory.GetAsync(bookId);
+            if (book == null)
+                return null;
+
+            var copiesResult = await _bookCopyResponsitory.SearchAsync(new BookCopyFilterInput
+            {
+                BookId = bookId,
+                Page = 1,
+                PageSize = 100
+            });
+
+            return new BookDetailDTO
+            {
+                Book = book,
+                Copies = copiesResult.Items.ToList()
+            };
         }
 
         public async Task<int> AddAsync(BookInput input)

@@ -53,6 +53,17 @@ namespace SLib23T1080087.WebApp.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var detail = await bookService.GetDetailAsync(id);
+
+            if (detail == null)
+                return NotFound();
+
+            return View(detail);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadOptionsAsync();

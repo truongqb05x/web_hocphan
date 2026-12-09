@@ -1,11 +1,22 @@
 @model SLib23T1080087.Models.InputModels.BookInput
 
 @{
-    ViewData["Title"] = "Cập nhật đầu sách";
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Title)
+        ? "Cập nhật đầu sách"
+        : $"Cập nhật đầu sách: {Model.Title}";
 }
 
 <div class="container-fluid">
-    <h3 class="mb-3">Cập nhật đầu sách #@Model.BookId</h3>
+    <h3 class="mb-3">
+        @if (string.IsNullOrWhiteSpace(Model.Title))
+        {
+            <span>Cập nhật đầu sách</span>
+        }
+        else
+        {
+            <span>Cập nhật đầu sách: <span class="text-primary">@Model.Title</span></span>
+        }
+    </h3>
 
     <div class="card">
         <div class="card-body">

@@ -1,0 +1,477 @@
+@model SLib23T1080087.Models.DTOs.BookDetailDTO
+
+@{
+    var book = Model.Book;
+    ViewData["Title"] = $"Chi tiết đầu sách: {book.Title}";
+
+    string GetStatusText(string status) => status switch
+    {
+        "Available" => "Có sẵn",
+        "OnLoan" => "Đang được mượn",
+        "Reserved" => "Đã đặt trước",
+        "Lost" => "Đã mất",
+        "Withdrawn" => "Ngừng lưu thông",
+        _ => status
+    };
+
+    string GetStatusBadgeClass(string status) => status switch
+    {
+        "Available" => "bg-success",
+        "OnLoan" => "bg-primary",
+        "Reserved" => "bg-info text-dark",
+        "Lost" => "bg-danger",
+        "Withdrawn" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    string GetConditionText(string condition) => condition switch
+    {
+        "New" => "Mới",
+        "Good" => "Tốt",
+        "Fair" => "Trung bình",
+        "Damaged" => "Hư hỏng",
+        _ => condition
+    };
+
+    string GetConditionBadgeClass(string condition) => condition switch
+    {
+        "New" => "bg-success-subtle text-success border border-success-subtle",
+        "Good" => "bg-primary-subtle text-primary border border-primary-subtle",
+        "Fair" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "Damaged" => "bg-danger-subtle text-danger border border-danger-subtle",
+        _ => "bg-secondary-subtle text-secondary"
+    };
+
+    var distinctLocations = Model.Copies
+        .Where(c => !string.IsNullOrWhiteSpace(c.LocationName))
+        .Select(c => c.LocationName!)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToList();
+}
+
+<div class="container-fluid">
+    <!-- Header & Thanh thao tác -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index" class="text-decoration-none">Quản lý đầu sách</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Chi tiết đầu sách</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h3 class="mb-0">@book.Title</h3>
+                @if (book.IsActive)
+                {
+                    <span class="badge bg-success">Đang sử dụng</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Ngừng sử dụng</span>
+                }
+
+                @if (Model.CanBorrow)
+                {
+                    <span class="badge bg-info text-dark">
+                        <i class="bi bi-check-circle me-1"></i>Sẵn sàng cho mượn (@Model.AvailableCopies bản)
+                    </span>
+                }
+                else if (!book.IsActive)
+                {
+                    <span class="badge bg-secondary">Ngừng phục vụ</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-exclamation-triangle me-1"></i>Tạm hết bản sao khả dụng
+                    </span>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(book.Subtitle))
+            {
+                <p class="text-muted mb-0 mt-1">@book.Subtitle</p>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Edit"
+               asp-route-id="@book.BookId"
+               class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Chỉnh sửa
+            </a>
+
+            <a asp-controller="BookCopy"
+               asp-action="Create"
+               asp-route-bookId="@book.BookId"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Thêm bản sao
+            </a>
+
+            <a asp-controller="BookCopy"
+               asp-action="CreateBulk"
+               asp-route-bookId="@book.BookId"
+               class="btn btn-outline-primary">
+                <i class="bi bi-collection"></i> Nhập lô bản sao
+            </a>
+
+            <a asp-action="Delete"
+               asp-route-id="@book.BookId"
+               class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> Xóa
+            </a>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- Cột trái: Ảnh bìa & Thống kê lưu thông -->
+        <div class="col-lg-4 col-xl-3">
+            <div class="card mb-3">
+                <div class="card-body text-center">
+                    @if (!string.IsNullOrWhiteSpace(book.CoverImagePath))
+                    {
+                        <img src="@book.CoverImagePath"
+                             alt="Ảnh bìa @book.Title"
+                             class="img-fluid rounded border shadow-sm"
+                             style="max-height: 300px; object-fit: contain;" />
+                    }
+                    else
+                    {
+                        <div class="border rounded bg-light d-flex flex-column align-items-center justify-content-center text-muted"
+                             style="height: 240px;">
+                            <i class="bi bi-book fs-1 mb-2"></i>
+                            <span class="small">Chưa có ảnh bìa</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header fw-semibold">
+                    <i class="bi bi-bar-chart-line me-1"></i> Thống kê bản sao &amp; lưu thông
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Tổng số bản sao</span>
+                            <span class="badge bg-dark rounded-pill">@Model.TotalCopies</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Có sẵn trên kệ</span>
+                            <span class="badge bg-success rounded-pill">@Model.AvailableCopies</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Đang được mượn</span>
+                            <span class="badge bg-primary rounded-pill">@Model.OnLoanCopies</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Đã đặt trước</span>
+                            <span class="badge bg-info text-dark rounded-pill">@Model.ReservedCopies</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Mất / Ngừng lưu thông</span>
+                            <span class="badge bg-secondary rounded-pill">@Model.UnavailableCopies</span>
+                        </li>
+                        @if (Model.DamagedCopies > 0)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-danger">Bản sao hư hỏng</span>
+                                <span class="badge bg-danger rounded-pill">@Model.DamagedCopies</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="card-footer small text-muted">
+                    <div>Ngày tạo: <strong>@book.CreatedAt.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                    <div>
+                        Cập nhật:
+                        <strong>@(book.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Thông tin thư mục & Mô tả -->
+        <div class="col-lg-8 col-xl-9">
+            <div class="card mb-3">
+                <div class="card-header fw-semibold">
+                    <i class="bi bi-journal-text me-1"></i> Thông tin thư mục
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="text-muted small">Mã đầu sách</div>
+                            <div class="fw-semibold">#@book.BookId</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">ISBN</div>
+                            <div class="fw-semibold font-monospace">
+                                @(string.IsNullOrWhiteSpace(book.ISBN) ? "Chưa cập nhật" : book.ISBN)
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Nhà xuất bản</div>
+                            <div class="fw-semibold">
+                                @(string.IsNullOrWhiteSpace(book.PublisherName) ? "Chưa cập nhật" : book.PublisherName)
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small">Ngôn ngữ</div>
+                            <div class="fw-semibold">
+                                @(string.IsNullOrWhiteSpace(book.LanguageName) ? "Chưa cập nhật" : book.LanguageName)
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">Năm xuất bản</div>
+                            <div class="fw-semibold">
+                                @(book.PublicationYear?.ToString() ?? "Chưa cập nhật")
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">Lần xuất bản</div>
+                            <div class="fw-semibold">
+                                @(string.IsNullOrWhiteSpace(book.Edition) ? "Chưa cập nhật" : book.Edition)
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-muted small">Số trang</div>
+                            <div class="fw-semibold">
+                                @(book.PageCount.HasValue ? $"{book.PageCount} trang" : "Chưa cập nhật")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small mb-1">Tác giả</div>
+                            @if (book.AuthorNames.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var author in book.AuthorNames)
+                                    {
+                                        <span class="badge bg-light text-dark border">@author</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa gán tác giả</span>
+                            }
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="text-muted small mb-1">Thể loại</div>
+                            @if (book.CategoryNames.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var category in book.CategoryNames)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@category</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa phân loại</span>
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <div class="text-muted small mb-1">Vị trí lưu trữ hiện có</div>
+                            @if (distinctLocations.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var location in distinctLocations)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-dark border">
+                                            <i class="bi bi-geo-alt me-1"></i>@location
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có bản sao được xếp kệ</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header fw-semibold">
+                    <i class="bi bi-card-text me-1"></i> Mô tả / Tóm tắt nội dung
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(book.Description))
+                    {
+                        <div style="white-space: pre-line;">@book.Description</div>
+                    }
+                    else
+                    {
+                        <span class="text-muted fst-italic">Chưa có mô tả cho đầu sách này.</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách bản sao vật lý -->
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-semibold">
+                <i class="bi bi-upc-scan me-1"></i> Danh sách bản sao vật lý (@Model.TotalCopies)
+            </span>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @if (Model.Copies.Any())
+                {
+                    <input type="text"
+                           id="copyQuickFilter"
+                           class="form-control form-control-sm"
+                           style="width: 220px;"
+                           placeholder="Tìm mã vạch, vị trí..." />
+
+                    <select id="copyStatusFilter" class="form-select form-select-sm" style="width: 170px;">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Available">Có sẵn</option>
+                        <option value="OnLoan">Đang được mượn</option>
+                        <option value="Reserved">Đã đặt trước</option>
+                        <option value="Lost">Đã mất</option>
+                        <option value="Withdrawn">Ngừng lưu thông</option>
+                    </select>
+                }
+
+                <a asp-controller="BookCopy"
+                   asp-action="Index"
+                   asp-route-bookId="@book.BookId"
+                   class="btn btn-sm btn-outline-secondary">
+                    Mở trong Quản lý bản sao
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body table-responsive p-0">
+            <table class="table table-bordered table-hover align-middle mb-0" id="bookCopiesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 70px;">Mã</th>
+                        <th>Mã vạch</th>
+                        <th>Vị trí lưu trữ</th>
+                        <th>Ngày nhập</th>
+                        <th>Giá nhập</th>
+                        <th>Tình trạng</th>
+                        <th>Trạng thái lưu thông</th>
+                        <th>Ghi chú</th>
+                        <th style="width: 110px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Copies.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                <div class="mb-2">Đầu sách này chưa có bản sao vật lý nào trong kho.</div>
+                                <a asp-controller="BookCopy"
+                                   asp-action="Create"
+                                   asp-route-bookId="@book.BookId"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Thêm bản sao đầu tiên
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var copy in Model.Copies)
+                        {
+                            <tr data-search="@($"{copy.Barcode} {copy.LocationName} {copy.Notes}".ToLowerInvariant())"
+                                data-status="@copy.CopyStatus">
+                                <td>@copy.BookCopyId</td>
+                                <td class="font-monospace fw-semibold">@copy.Barcode</td>
+                                <td>@(copy.LocationName ?? "Chưa xác định")</td>
+                                <td>@(copy.AcquisitionDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@(copy.AcquisitionPrice?.ToString("N0") ?? "—")</td>
+                                <td>
+                                    <span class="badge @GetConditionBadgeClass(copy.CopyCondition)">
+                                        @GetConditionText(copy.CopyCondition)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @GetStatusBadgeClass(copy.CopyStatus)">
+                                        @GetStatusText(copy.CopyStatus)
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(copy.Notes))
+                                    {
+                                        @copy.Notes
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="BookCopy"
+                                       asp-action="Edit"
+                                       asp-route-id="@copy.BookCopyId"
+                                       class="btn btn-sm btn-warning"
+                                       title="Cập nhật bản sao">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-controller="BookCopy"
+                                       asp-action="Delete"
+                                       asp-route-id="@copy.BookCopyId"
+                                       class="btn btn-sm btn-danger"
+                                       title="Xóa bản sao">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (Model.Copies.Any())
+{
+    <script>
+        (() => {
+            const keywordInput = document.getElementById('copyQuickFilter');
+            const statusSelect = document.getElementById('copyStatusFilter');
+            const rows = Array.from(document.querySelectorAll('#bookCopiesTable tbody tr[data-status]'));
+
+            function applyFilter() {
+                const keyword = (keywordInput?.value || '').trim().toLowerCase();
+                const status = statusSelect?.value || '';
+
+                rows.forEach(row => {
+                    const searchText = row.dataset.search || '';
+                    const rowStatus = row.dataset.status || '';
+                    const matchKeyword = !keyword || searchText.includes(keyword);
+                    const matchStatus = !status || rowStatus === status;
+                    row.classList.toggle('d-none', !(matchKeyword && matchStatus));
+                });
+            }
+
+            keywordInput?.addEventListener('input', applyFilter);
+            statusSelect?.addEventListener('change', applyFilter);
+        })();
+    </script>
+}

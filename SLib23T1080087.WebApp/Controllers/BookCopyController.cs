@@ -53,12 +53,13 @@ namespace SLib23T1080087.WebApp.Controllers
         /// Hiển thị form thêm bản sao.
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(int? bookId = null)
         {
             await LoadOptionsAsync();
 
             return View(new BookCopyInput
             {
+                BookId = bookId ?? 0,
                 CopyCondition = "Good",
                 CopyStatus = "Available"
             });

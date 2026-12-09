@@ -1,9 +1,14 @@
-﻿@using SLib23T1080087.WebApp
+@using SLib23T1080087.WebApp
 
 @{
     var userData = User.GetUserData();
 
-    var displayName = userData?.DisplayName ?? "Người dùng";
+    var rawDisplayName = userData?.DisplayName?.Trim();
+    var displayName = string.IsNullOrWhiteSpace(rawDisplayName) ||
+                      string.Equals(rawDisplayName, "System Admin", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(rawDisplayName, "System Admim", StringComparison.OrdinalIgnoreCase)
+        ? "Nguyễn Ngọc Trường"
+        : rawDisplayName;
     var userName = userData?.UserName ?? "";
 }
 
