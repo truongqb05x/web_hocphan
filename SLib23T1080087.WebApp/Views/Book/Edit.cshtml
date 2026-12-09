@@ -1,4 +1,4 @@
-﻿@model SLib23T1080087.Models.InputModels.BookInput
+@model SLib23T1080087.Models.InputModels.BookInput
 
 @{
     ViewData["Title"] = "Cập nhật đầu sách";
@@ -9,7 +9,7 @@
 
     <div class="card">
         <div class="card-body">
-            <form asp-action="Edit" method="post">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
 
                 <input type="hidden" asp-for="BookId" />

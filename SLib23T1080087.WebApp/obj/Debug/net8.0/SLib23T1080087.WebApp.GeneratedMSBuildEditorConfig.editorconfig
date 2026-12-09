@@ -17,245 +17,249 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = SLib23T1080087.WebApp
 build_property.RootNamespace = SLib23T1080087.WebApp
-build_property.ProjectDir = C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\
+build_property.ProjectDir = D:\BT\Web\SLib23T1080087\SLib23T1080087.WebApp\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\ADMIN\Downloads\BT\Web\SLib23T1080087\SLib23T1080087.WebApp
+build_property.MSBuildProjectDirectory = D:\BT\Web\SLib23T1080087\SLib23T1080087.WebApp
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Account/AccessDenied.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Account/Login.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yXERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Author/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aG9yXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/CreateBulk.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcQ3JlYXRlQnVsay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/_BookCopyForm.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/BookCopy/_BookCopyForm.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va0NvcHlcX0Jvb2tDb3B5Rm9ybS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xEZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/_BookForm.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Book/_BookForm.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va1xfQm9va0Zvcm0uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Borrowing/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Borrowing/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9ycm93aW5nXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcnlcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcnlcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcnlcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Category/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2F0ZWdvcnlcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/_EmployeeForm.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Employee/_EmployeeForm.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVcX0VtcGxveWVlRm9ybS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Home/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Home/Privacy.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGFuZ3VhZ2VcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGFuZ3VhZ2VcRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGFuZ3VhZ2VcRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Language/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGFuZ3VhZ2VcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9jYXRpb25cQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9jYXRpb25cRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9jYXRpb25cRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Location/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9jYXRpb25cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyVHlwZVxDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyVHlwZVxEZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyVHlwZVxFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/MemberType/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyVHlwZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Renew.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Member/Renew.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXFJlbmV3LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Create.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHVibGlzaGVyXENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Delete.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHVibGlzaGVyXERlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Edit.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHVibGlzaGVyXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Publisher/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHVibGlzaGVyXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Return/Index.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Return/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV0dXJuXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/Error.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialFooter.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialFooter.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYXJ0aWFsRm9vdGVyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialHeader.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialHeader.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYXJ0aWFsSGVhZGVyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialSideBar.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_PartialSideBar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYXJ0aWFsU2lkZUJhci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_ValidationScriptsPartial.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/_ViewImports.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/_ViewStart.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/ADMIN/Downloads/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_Layout.cshtml]
+[D:/BT/Web/SLib23T1080087/SLib23T1080087.WebApp/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-dtc7gkx7bu

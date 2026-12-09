@@ -241,8 +241,44 @@
     </div>
 
     <div class="col-md-12">
-        <label asp-for="CoverImagePath" class="form-label">Đường dẫn ảnh bìa</label>
-        <input asp-for="CoverImagePath" class="form-control" maxlength="500" />
+        <label for="coverImageFile" class="form-label">Ảnh bìa</label>
+        <input type="hidden" asp-for="CoverImagePath" />
+        <input type="file"
+               name="coverImageFile"
+               id="coverImageFile"
+               class="form-control"
+               accept=".jpg,.jpeg,.png,.gif,.webp,image/*" />
+        <div class="form-text">Chấp nhận tệp ảnh (.jpg, .jpeg, .png, .gif, .webp), tối đa 5MB.</div>
+
+        @{
+            var hasExistingCover = !string.IsNullOrWhiteSpace(Model.CoverImagePath);
+            var existingFileName = hasExistingCover
+                ? System.IO.Path.GetFileName(Model.CoverImagePath)
+                : string.Empty;
+        }
+        <div id="coverFileInfoContainer" class="mt-2 @(hasExistingCover ? "" : "d-none")">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="small text-muted">
+                    <i class="bi bi-file-earmark-image me-1"></i>
+                    Tệp hiện tại:
+                    <strong id="coverFileName" data-original-name="@existingFileName">@existingFileName</strong>
+                </span>
+
+                @if (hasExistingCover)
+                {
+                    <div class="form-check mb-0">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="removeCoverImage"
+                               value="true"
+                               id="removeCoverImage" />
+                        <label class="form-check-label text-danger small" for="removeCoverImage">
+                            Xóa ảnh bìa hiện tại
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
 
     <div class="col-md-12">
@@ -571,5 +607,44 @@
         }
 
         document.querySelectorAll('[data-duallist]').forEach(initDualList);
+
+        const coverInput = document.getElementById('coverImageFile');
+        const coverInfoContainer = document.getElementById('coverFileInfoContainer');
+        const coverFileName = document.getElementById('coverFileName');
+        const removeCoverCheckbox = document.getElementById('removeCoverImage');
+
+        if (coverInput && coverInfoContainer && coverFileName) {
+            const originalName = coverFileName.dataset.originalName || '';
+
+            coverInput.addEventListener('change', () => {
+                const file = coverInput.files && coverInput.files[0];
+                if (file) {
+                    coverFileName.textContent = file.name;
+                    coverFileName.classList.remove('text-decoration-line-through', 'text-muted');
+                    coverInfoContainer.classList.remove('d-none');
+                    if (removeCoverCheckbox) {
+                        removeCoverCheckbox.checked = false;
+                    }
+                } else if (originalName) {
+                    coverFileName.textContent = originalName;
+                    coverInfoContainer.classList.remove('d-none');
+                } else {
+                    coverFileName.textContent = '';
+                    coverInfoContainer.classList.add('d-none');
+                }
+            });
+
+            if (removeCoverCheckbox) {
+                removeCoverCheckbox.addEventListener('change', () => {
+                    if (removeCoverCheckbox.checked) {
+                        coverInput.value = '';
+                        coverFileName.textContent = originalName;
+                        coverFileName.classList.add('text-decoration-line-through', 'text-muted');
+                    } else {
+                        coverFileName.classList.remove('text-decoration-line-through', 'text-muted');
+                    }
+                });
+            }
+        }
     })();
 </script>

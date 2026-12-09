@@ -13,8 +13,15 @@ namespace SLib23T1080087.WebApp.Controllers
         AuthorService authorService,
         CategoryService categoryService,
         PublisherService publisherService,
-        LanguageService languageService) : Controller
+        LanguageService languageService,
+        IWebHostEnvironment env) : Controller
     {
+        private const string CoverUploadFolder = "/uploads/books/";
+        private const long MaxCoverFileSizeBytes = 5 * 1024 * 1024;
+        private static readonly HashSet<string> AllowedCoverExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".gif", ".webp"
+        };
         public async Task<IActionResult> Index(
             string? keyword,
             int? categoryId,
@@ -55,10 +62,18 @@ namespace SLib23T1080087.WebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(BookInput input)
+        public async Task<IActionResult> Create(BookInput input, IFormFile? coverImageFile)
         {
+            string? uploadedCoverPath = null;
+
             try
             {
+                if (coverImageFile != null && coverImageFile.Length > 0)
+                {
+                    uploadedCoverPath = await SaveCoverImageAsync(coverImageFile);
+                    input.CoverImagePath = uploadedCoverPath;
+                }
+
                 var bookId = await bookService.AddAsync(input);
 
                 TempData["SuccessMessage"] =
@@ -68,6 +83,12 @@ namespace SLib23T1080087.WebApp.Controllers
             }
             catch (Exception ex)
             {
+                if (uploadedCoverPath != null)
+                {
+                    DeleteCoverImageIfLocal(uploadedCoverPath);
+                    input.CoverImagePath = null;
+                }
+
                 ViewBag.ErrorMessage = ex.Message;
                 await LoadOptionsAsync();
 
@@ -108,11 +129,40 @@ namespace SLib23T1080087.WebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(BookInput input)
+        public async Task<IActionResult> Edit(
+            BookInput input,
+            IFormFile? coverImageFile,
+            bool removeCoverImage = false)
         {
+            string? uploadedCoverPath = null;
+            var existingBook = input.BookId > 0
+                ? await bookService.GetAsync(input.BookId)
+                : null;
+            var oldCoverPath = existingBook?.CoverImagePath ?? input.CoverImagePath;
+
             try
             {
+                if (coverImageFile != null && coverImageFile.Length > 0)
+                {
+                    uploadedCoverPath = await SaveCoverImageAsync(coverImageFile);
+                    input.CoverImagePath = uploadedCoverPath;
+                }
+                else if (removeCoverImage)
+                {
+                    input.CoverImagePath = null;
+                }
+                else
+                {
+                    input.CoverImagePath = oldCoverPath;
+                }
+
                 await bookService.UpdateAsync(input);
+
+                if ((uploadedCoverPath != null || removeCoverImage) &&
+                    !string.Equals(oldCoverPath, input.CoverImagePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    DeleteCoverImageIfLocal(oldCoverPath);
+                }
 
                 TempData["SuccessMessage"] =
                     "Cập nhật đầu sách thành công.";
@@ -121,6 +171,12 @@ namespace SLib23T1080087.WebApp.Controllers
             }
             catch (Exception ex)
             {
+                if (uploadedCoverPath != null)
+                {
+                    DeleteCoverImageIfLocal(uploadedCoverPath);
+                }
+
+                input.CoverImagePath = oldCoverPath;
                 ViewBag.ErrorMessage = ex.Message;
                 await LoadOptionsAsync();
 
@@ -147,8 +203,14 @@ namespace SLib23T1080087.WebApp.Controllers
         {
             try
             {
+                var book = bookId > 0
+                    ? await bookService.GetAsync(bookId)
+                    : null;
+
                 await bookService.DeleteAsync(
                     bookId, confirmRelations);
+
+                DeleteCoverImageIfLocal(book?.CoverImagePath);
 
                 TempData["SuccessMessage"] =
                     "Xóa đầu sách thành công.";
@@ -256,6 +318,68 @@ namespace SLib23T1080087.WebApp.Controllers
             ViewBag.Categories = await categoryService.ListAsync();
             ViewBag.Publishers = await publisherService.ListAsync();
             ViewBag.Languages = await languageService.ListAsync();
+        }
+
+        private async Task<string> SaveCoverImageAsync(IFormFile file)
+        {
+            if (file.Length > MaxCoverFileSizeBytes)
+                throw new Exception("Kích thước ảnh bìa không được vượt quá 5MB.");
+
+            var extension = Path.GetExtension(file.FileName);
+            if (string.IsNullOrWhiteSpace(extension) || !AllowedCoverExtensions.Contains(extension))
+                throw new Exception("Định dạng ảnh bìa không hợp lệ. Chỉ chấp nhận .jpg, .jpeg, .png, .gif, .webp.");
+
+            if (!string.IsNullOrWhiteSpace(file.ContentType) &&
+                !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new Exception("Tệp tải lên phải là tệp hình ảnh hợp lệ.");
+            }
+
+            var webRoot = env.WebRootPath;
+            if (string.IsNullOrWhiteSpace(webRoot))
+            {
+                webRoot = Path.Combine(env.ContentRootPath, "wwwroot");
+            }
+
+            var uploadDir = Path.Combine(webRoot, "uploads", "books");
+            Directory.CreateDirectory(uploadDir);
+
+            var fileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+            var fullPath = Path.Combine(uploadDir, fileName);
+
+            await using var stream = new FileStream(fullPath, FileMode.Create);
+            await file.CopyToAsync(stream);
+
+            return $"{CoverUploadFolder}{fileName}";
+        }
+
+        private void DeleteCoverImageIfLocal(string? coverImagePath)
+        {
+            if (string.IsNullOrWhiteSpace(coverImagePath) ||
+                !coverImagePath.StartsWith(CoverUploadFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var webRoot = env.WebRootPath;
+            if (string.IsNullOrWhiteSpace(webRoot))
+            {
+                webRoot = Path.Combine(env.ContentRootPath, "wwwroot");
+            }
+
+            var uploadDir = Path.GetFullPath(Path.Combine(webRoot, "uploads", "books"));
+            var relativeFileName = coverImagePath[CoverUploadFolder.Length..].TrimStart('/', '\\');
+            if (string.IsNullOrWhiteSpace(relativeFileName))
+                return;
+
+            var targetPath = Path.GetFullPath(Path.Combine(uploadDir, relativeFileName));
+            if (!targetPath.StartsWith(uploadDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (System.IO.File.Exists(targetPath))
+            {
+                System.IO.File.Delete(targetPath);
+            }
         }
     }
 }

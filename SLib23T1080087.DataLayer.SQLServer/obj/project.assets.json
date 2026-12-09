@@ -1370,11 +1370,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
+      "projectUniqueName": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
       "projectName": "SLib23T1080087.DataLayer.SQLServer",
-      "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
+      "projectPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\SLib23T1080087.DataLayer.SQLServer.csproj",
       "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\obj\\",
+      "outputPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.SQLServer\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -1389,11 +1389,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
-              "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj"
+            "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj": {
+              "projectPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.DataLayer.Interfaces\\SLib23T1080087.DataLayer.Interfaces.csproj"
             },
-            "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
-              "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
+            "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+              "projectPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj"
             }
           }
         }

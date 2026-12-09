@@ -171,6 +171,10 @@ namespace SLib23T1080087.BusinessLayer
             if (input.PageCount.HasValue && input.PageCount <= 0)
                 throw new Exception("Số trang phải lớn hơn 0.");
 
+            input.CoverImagePath = string.IsNullOrWhiteSpace(input.CoverImagePath)
+                ? null
+                : input.CoverImagePath.Trim();
+
             if (input.CoverImagePath?.Length > 500)
                 throw new Exception("Đường dẫn ảnh bìa không được vượt quá 500 ký tự.");
 

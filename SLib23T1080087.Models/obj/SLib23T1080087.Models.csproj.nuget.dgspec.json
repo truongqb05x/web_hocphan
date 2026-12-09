@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {}
+    "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
+    "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
+        "projectUniqueName": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
         "projectName": "SLib23T1080087.Models",
-        "projectPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
+        "projectPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\SLib23T1080087.Models.csproj",
         "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ADMIN\\Downloads\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\obj\\",
+        "outputPath": "D:\\BT\\Web\\SLib23T1080087\\SLib23T1080087.Models\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config"
