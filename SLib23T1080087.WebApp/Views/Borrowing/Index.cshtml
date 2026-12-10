@@ -1,3 +1,313 @@
-﻿@{
-    ViewBag.Title = "Quản lý mượn sách";
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.LoanDTO>
+
+@{
+    ViewData["Title"] = "Quản lý mượn sách";
+    var members = ViewBag.Members as IEnumerable<SLib23T1080087.Models.DTOs.MemberDTO>
+                  ?? Enumerable.Empty<SLib23T1080087.Models.DTOs.MemberDTO>();
+
+    string GetStatusText(string status) => status switch
+    {
+        "Active" => "Đang mượn",
+        "Completed" => "Đã hoàn tất",
+        "Cancelled" => "Đã hủy",
+        _ => status
+    };
+
+    string GetStatusClass(string status) => status switch
+    {
+        "Active" => "bg-primary",
+        "Completed" => "bg-success",
+        "Cancelled" => "bg-secondary",
+        _ => "bg-secondary"
+    };
 }
+
+<div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3>Quản lý mượn sách</h3>
+            <p class="text-muted mb-0">Lập phiếu mượn, theo dõi hạn trả và gia hạn sách</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Lập phiếu mượn
+            </a>
+            <a asp-controller="Return" asp-action="Index" class="btn btn-outline-success">
+                <i class="bi bi-box-arrow-in-left"></i> Trả sách
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-action="Index" method="get" id="loanFilterForm">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input name="keyword"
+                                   id="loanKeywordFilter"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   placeholder="Mã phiếu, mã thẻ, tên độc giả, mã vạch..." />
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="memberId" id="loanMemberFilter" class="form-select">
+                            <option value="">-- Tất cả độc giả --</option>
+                            @foreach (var m in members)
+                            {
+                                <option value="@m.MemberId" selected="@(ViewBag.MemberId is int mid && mid == m.MemberId)">
+                                    @m.MemberCode - @m.FullName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="loanStatus" id="loanStatusFilter" class="form-select">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            <option value="Active" selected="@(ViewBag.LoanStatus as string == "Active")">Đang mượn</option>
+                            <option value="Completed" selected="@(ViewBag.LoanStatus as string == "Completed")">Đã hoàn tất</option>
+                            <option value="Cancelled" selected="@(ViewBag.LoanStatus as string == "Cancelled")">Đã hủy</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="onlyOverdue"
+                                   value="true"
+                                   id="onlyOverdueFilter"
+                                   checked="@(ViewBag.OnlyOverdue is bool od && od)" />
+                            <label class="form-check-label text-danger fw-semibold" for="onlyOverdueFilter">
+                                Chỉ phiếu quá hạn
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-1">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">Làm mới</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" id="loanTableContainer">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Độc giả</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả gần nhất</th>
+                        <th>Số lượng sách</th>
+                        <th>Nhân viên</th>
+                        <th>Trạng thái</th>
+                        <th style="width: 110px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                Không tìm thấy phiếu mượn nào.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var loan in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@loan.LoanId"
+                                       class="fw-bold font-monospace text-decoration-none">
+                                        @loan.LoanCode
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@loan.MemberFullName</div>
+                                    <small class="text-muted">@loan.MemberCode • @loan.MemberTypeName</small>
+                                </td>
+                                <td>@loan.BorrowedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @if (loan.NearestDueAt.HasValue)
+                                    {
+                                        <span class="@(loan.OverdueCount > 0 ? "text-danger fw-semibold" : "")">
+                                            @loan.NearestDueAt.Value.ToString("dd/MM/yyyy")
+                                        </span>
+                                        @if (loan.OverdueCount > 0)
+                                        {
+                                            <div>
+                                                <span class="badge bg-danger">Quá hạn @loan.OverdueCount cuốn</span>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        @loan.BorrowedCount đang mượn / @loan.TotalItems cuốn
+                                    </span>
+                                    @if (loan.LostCount > 0)
+                                    {
+                                        <span class="badge bg-danger ms-1">Mất @loan.LostCount</span>
+                                    }
+                                </td>
+                                <td>@(loan.EmployeeName ?? "—")</td>
+                                <td>
+                                    <span class="badge @GetStatusClass(loan.LoanStatus)">
+                                        @GetStatusText(loan.LoanStatus)
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@loan.LoanId"
+                                       class="btn btn-sm btn-info text-white"
+                                       title="Xem chi tiết phiếu mượn">
+                                        <i class="bi bi-eye"></i> Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+                Tổng số: <strong>@Model.TotalItems</strong> phiếu mượn
+            </span>
+
+            @{
+                var paginationModel = new SLib23T1080087.WebApp.Models.PaginationViewModel
+                {
+                    CurrentPage = Model.Page,
+                    TotalPages = Model.TotalPages,
+                    Action = nameof(SLib23T1080087.WebApp.Controllers.BorrowingController.Index),
+                    RouteValues = new Dictionary<string, object?>
+                    {
+                        ["keyword"] = ViewBag.Keyword,
+                        ["memberId"] = ViewBag.MemberId,
+                        ["loanStatus"] = ViewBag.LoanStatus,
+                        ["onlyOverdue"] = ViewBag.OnlyOverdue,
+                        ["pageSize"] = Model.PageSize
+                    }
+                };
+            }
+            <partial name="_Pagination" model="paginationModel" />
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const form = document.getElementById('loanFilterForm');
+        const keywordInput = document.getElementById('loanKeywordFilter');
+        const memberSelect = document.getElementById('loanMemberFilter');
+        const statusSelect = document.getElementById('loanStatusFilter');
+        const overdueCheckbox = document.getElementById('onlyOverdueFilter');
+        const tableContainer = document.getElementById('loanTableContainer');
+
+        if (!form || !tableContainer) return;
+
+        let debounceTimer = null;
+        let currentController = null;
+
+        function buildUrl(page) {
+            const url = new URL(form.action, window.location.origin);
+            const formData = new FormData(form);
+            for (const [key, value] of formData.entries()) {
+                const trimmed = String(value).trim();
+                if (trimmed !== '') {
+                    url.searchParams.set(key, trimmed);
+                }
+            }
+            if (page && page > 1) {
+                url.searchParams.set('page', String(page));
+            }
+            return url;
+        }
+
+        async function loadLoans(targetUrl) {
+            if (currentController) {
+                currentController.abort();
+            }
+            currentController = new AbortController();
+
+            try {
+                const response = await fetch(targetUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: currentController.signal
+                });
+
+                if (!response.ok) return;
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextContainer = doc.getElementById('loanTableContainer');
+                if (nextContainer) {
+                    tableContainer.innerHTML = nextContainer.innerHTML;
+                    window.history.replaceState({}, '', targetUrl.toString());
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Lỗi khi lọc phiếu mượn:', err);
+                }
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            loadLoans(buildUrl(1));
+        });
+
+        keywordInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => loadLoans(buildUrl(1)), 250);
+        });
+
+        [memberSelect, statusSelect, overdueCheckbox].forEach(el => {
+            el?.addEventListener('change', () => {
+                clearTimeout(debounceTimer);
+                loadLoans(buildUrl(1));
+            });
+        });
+
+        tableContainer.addEventListener('click', (e) => {
+            const pageLink = e.target.closest('.pagination a.page-link');
+            if (!pageLink) return;
+            e.preventDefault();
+            loadLoans(new URL(pageLink.href, window.location.origin));
+        });
+    })();
+</script>

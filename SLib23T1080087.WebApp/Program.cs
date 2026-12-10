@@ -35,7 +35,7 @@ builder.Services.AddScoped<IMemberTypeResponsitory, MemberTypeResponsitory>();
 builder.Services.AddScoped<IBookResponsitory, BookResponsitory>();
 //Book va BookCopy
 builder.Services.AddScoped<IBookCopyResponsitory, BookCopyResponsitory>();
-builder.Services.AddScoped<IBookCopyResponsitory, BookCopyResponsitory>();
+builder.Services.AddScoped<ILoanResponsitory, LoanResponsitory>();
 
 
 // Member
@@ -55,6 +55,7 @@ builder.Services.AddScoped<MemberTypeService>();
 
 builder.Services.AddScoped<BookService>();
 builder.Services.AddScoped<BookCopyService>();
+builder.Services.AddScoped<LoanService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<AccountService>();
 

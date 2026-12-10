@@ -1,3 +1,565 @@
-﻿@{
-    ViewBag.Title = "Quản lý trả sách";
+@model SLib23T1080087.Models.DTOs.PagedResult<SLib23T1080087.Models.DTOs.LoanItemDTO>
+
+@{
+    ViewData["Title"] = "Quản lý trả sách";
+    var members = ViewBag.Members as IEnumerable<SLib23T1080087.Models.DTOs.MemberDTO>
+                  ?? Enumerable.Empty<SLib23T1080087.Models.DTOs.MemberDTO>();
+
+    string GetConditionText(string condition) => condition switch
+    {
+        "New" => "Mới",
+        "Good" => "Tốt",
+        "Fair" => "Trung bình",
+        "Damaged" => "Hư hỏng",
+        _ => condition
+    };
 }
+
+<div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3>Quản lý trả sách</h3>
+            <p class="text-muted mb-0">Quét mã vạch trả nhanh, kiểm tra tình trạng sách và xử lý quá hạn / mất sách</p>
+        </div>
+        <a asp-controller="Borrowing" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-journal-check"></i> Danh sách phiếu mượn
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Quét mã vạch trả nhanh -->
+    <div class="card border-success mb-3">
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-3 fw-semibold text-success">
+                    <i class="bi bi-upc-scan me-1"></i> Quét mã vạch trả nhanh
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text"
+                               id="quickScanReturnInput"
+                               class="form-control"
+                               placeholder="Quét hoặc nhập mã vạch bản sao đang mượn rồi Enter..." />
+                        <button type="button" id="btnQuickScanReturn" class="btn btn-success">
+                            Xử lý trả
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div id="quickScanFeedback" class="small text-danger d-none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form asp-action="Index" method="get" id="returnFilterForm">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input name="keyword"
+                                   id="returnKeywordFilter"
+                                   value="@ViewBag.Keyword"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   placeholder="Mã vạch, mã phiếu, độc giả, tên sách..." />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <select name="memberId" id="returnMemberFilter" class="form-select">
+                            <option value="">-- Tất cả độc giả --</option>
+                            @foreach (var m in members)
+                            {
+                                <option value="@m.MemberId" selected="@(ViewBag.MemberId is int mid && mid == m.MemberId)">
+                                    @m.MemberCode - @m.FullName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="onlyOverdue"
+                                   value="true"
+                                   id="returnOverdueFilter"
+                                   checked="@(ViewBag.OnlyOverdue is bool od && od)" />
+                            <label class="form-check-label text-danger fw-semibold" for="returnOverdueFilter">
+                                Chỉ sách quá hạn
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">Làm mới</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thanh trả hàng loạt -->
+    <div id="batchReturnBar" class="card border-primary mb-3 d-none">
+        <div class="card-body py-2">
+            <form asp-action="ProcessBatchReturn" method="post" id="batchReturnForm" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                @Html.AntiForgeryToken()
+                <div id="batchReturnHiddenIds"></div>
+
+                <div class="fw-semibold text-primary">
+                    Đã chọn <span id="selectedReturnCount">0</span> cuốn để trả
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select name="returnCondition" id="batchReturnCondition" class="form-select form-select-sm" style="width: 170px;">
+                        <option value="New">Tình trạng: Mới</option>
+                        <option value="Good" selected>Tình trạng: Tốt</option>
+                        <option value="Fair">Tình trạng: Trung bình</option>
+                        <option value="Damaged">Tình trạng: Hư hỏng</option>
+                    </select>
+
+                    <input type="text"
+                           name="notes"
+                           id="batchReturnNotes"
+                           class="form-control form-control-sm"
+                           style="width: 220px;"
+                           maxlength="500"
+                           placeholder="Ghi chú trả sách..." />
+
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="bi bi-check2-all me-1"></i> Xác nhận trả hàng loạt
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách sách đang mượn -->
+    <div class="card" id="returnTableContainer">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 38px;" class="text-center">
+                            <input type="checkbox" id="selectAllReturnItems" class="form-check-input" title="Chọn tất cả" />
+                        </th>
+                        <th>Mã phiếu</th>
+                        <th>Mã vạch</th>
+                        <th>Đầu sách</th>
+                        <th>Độc giả</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                        <th>Tình trạng khi mượn</th>
+                        <th style="width: 120px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                Hiện không có bản sao nào đang được mượn phù hợp với bộ lọc.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           class="form-check-input return-row-checkbox"
+                                           value="@item.LoanItemId" />
+                                </td>
+                                <td>
+                                    <a asp-controller="Borrowing"
+                                       asp-action="Details"
+                                       asp-route-id="@item.LoanId"
+                                       class="font-monospace fw-bold text-decoration-none">
+                                        @item.LoanCode
+                                    </a>
+                                </td>
+                                <td class="font-monospace fw-semibold">@item.Barcode</td>
+                                <td>
+                                    <div class="fw-semibold">@item.BookTitle</div>
+                                    <small class="text-muted">Vị trí: @(item.LocationName ?? "Chưa xếp kệ")</small>
+                                </td>
+                                <td>
+                                    <div>@item.MemberFullName</div>
+                                    <small class="text-muted">@item.MemberCode</small>
+                                </td>
+                                <td>@item.BorrowedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="@(item.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @item.DueAt.ToString("dd/MM/yyyy")
+                                    </span>
+                                    @if (item.IsOverdue)
+                                    {
+                                        <div>
+                                            <span class="badge bg-danger">Quá hạn @item.OverdueDays ngày</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td>@GetConditionText(item.CurrentCopyCondition)</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm btn-success btn-open-return"
+                                            data-loan-item-id="@item.LoanItemId"
+                                            data-loan-code="@item.LoanCode"
+                                            data-barcode="@item.Barcode"
+                                            data-book-title="@item.BookTitle"
+                                            data-member="@($"{item.MemberFullName} ({item.MemberCode})")"
+                                            data-due-at="@item.DueAt.ToString("dd/MM/yyyy")"
+                                            data-overdue="@(item.IsOverdue ? item.OverdueDays : 0)"
+                                            data-condition="@item.CurrentCopyCondition">
+                                        <i class="bi bi-box-arrow-in-left"></i> Trả sách
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+                Tổng số: <strong>@Model.TotalItems</strong> bản sao đang mượn
+            </span>
+
+            @{
+                var paginationModel = new SLib23T1080087.WebApp.Models.PaginationViewModel
+                {
+                    CurrentPage = Model.Page,
+                    TotalPages = Model.TotalPages,
+                    Action = nameof(SLib23T1080087.WebApp.Controllers.ReturnController.Index),
+                    RouteValues = new Dictionary<string, object?>
+                    {
+                        ["keyword"] = ViewBag.Keyword,
+                        ["memberId"] = ViewBag.MemberId,
+                        ["onlyOverdue"] = ViewBag.OnlyOverdue,
+                        ["pageSize"] = Model.PageSize
+                    }
+                };
+            }
+            <partial name="_Pagination" model="paginationModel" />
+        </div>
+    </div>
+</div>
+
+<!-- Modal xử lý trả / báo mất từng bản sao -->
+<div class="modal fade" id="returnModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="ProcessReturn" method="post" id="singleReturnForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="LoanItemId" id="modalLoanItemId" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Xử lý trả sách</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="border rounded p-2 bg-light mb-3 small">
+                        <div>Phiếu mượn: <strong id="modalLoanCode" class="font-monospace"></strong></div>
+                        <div>Mã vạch: <strong id="modalBarcode" class="font-monospace"></strong></div>
+                        <div>Đầu sách: <strong id="modalBookTitle"></strong></div>
+                        <div>Độc giả: <strong id="modalMember"></strong></div>
+                        <div>Hạn trả: <strong id="modalDueAt"></strong> <span id="modalOverdueBadge" class="badge bg-danger d-none"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hình thức xử lý *</label>
+                        <select name="ItemStatus" id="modalItemStatus" class="form-select">
+                            <option value="Returned" selected>Trả sách về thư viện</option>
+                            <option value="Lost">Báo mất sách</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="modalConditionGroup">
+                        <label class="form-label fw-semibold">Tình trạng sách khi trả *</label>
+                        <select name="ReturnCondition" id="modalReturnCondition" class="form-select">
+                            <option value="New">Mới</option>
+                            <option value="Good" selected>Tốt</option>
+                            <option value="Fair">Trung bình</option>
+                            <option value="Damaged">Hư hỏng (cần ghi chú)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold">
+                            Ghi chú <span id="modalNotesRequiredMark" class="text-danger d-none">*</span>
+                        </label>
+                        <textarea name="Notes"
+                                  id="modalReturnNotes"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Ghi chú tình trạng trả hoặc hướng xử lý bồi thường..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i> Xác nhận
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const form = document.getElementById('returnFilterForm');
+        const keywordInput = document.getElementById('returnKeywordFilter');
+        const memberSelect = document.getElementById('returnMemberFilter');
+        const overdueCheckbox = document.getElementById('returnOverdueFilter');
+        const tableContainer = document.getElementById('returnTableContainer');
+
+        const quickScanInput = document.getElementById('quickScanReturnInput');
+        const btnQuickScan = document.getElementById('btnQuickScanReturn');
+        const quickScanFeedback = document.getElementById('quickScanFeedback');
+
+        const batchBar = document.getElementById('batchReturnBar');
+        const batchHiddenIds = document.getElementById('batchReturnHiddenIds');
+        const selectedCountEl = document.getElementById('selectedReturnCount');
+        const batchCondition = document.getElementById('batchReturnCondition');
+        const batchNotes = document.getElementById('batchReturnNotes');
+
+        const modalEl = document.getElementById('returnModal');
+        const modalStatus = document.getElementById('modalItemStatus');
+        const modalConditionGroup = document.getElementById('modalConditionGroup');
+        const modalCondition = document.getElementById('modalReturnCondition');
+        const modalNotes = document.getElementById('modalReturnNotes');
+        const modalNotesReq = document.getElementById('modalNotesRequiredMark');
+
+        let debounceTimer = null;
+        let currentController = null;
+
+        function getCheckedIds() {
+            return Array.from(tableContainer.querySelectorAll('.return-row-checkbox:checked')).map(cb => cb.value);
+        }
+
+        function syncBatchBar() {
+            const ids = getCheckedIds();
+            if (selectedCountEl) selectedCountEl.textContent = String(ids.length);
+            batchBar?.classList.toggle('d-none', ids.length === 0);
+            if (batchHiddenIds) {
+                batchHiddenIds.innerHTML = '';
+                ids.forEach(id => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'loanItemIds';
+                    input.value = id;
+                    batchHiddenIds.appendChild(input);
+                });
+            }
+        }
+
+        function syncModalRules() {
+            const isLost = modalStatus?.value === 'Lost';
+            const isDamaged = !isLost && modalCondition?.value === 'Damaged';
+            modalConditionGroup?.classList.toggle('d-none', isLost);
+            const requireNotes = isLost || isDamaged;
+            modalNotesReq?.classList.toggle('d-none', !requireNotes);
+            if (modalNotes) modalNotes.required = requireNotes;
+        }
+
+        function openReturnModal(info) {
+            document.getElementById('modalLoanItemId').value = info.loanItemId;
+            document.getElementById('modalLoanCode').textContent = info.loanCode;
+            document.getElementById('modalBarcode').textContent = info.barcode;
+            document.getElementById('modalBookTitle').textContent = info.bookTitle;
+            document.getElementById('modalMember').textContent = info.member;
+            document.getElementById('modalDueAt').textContent = info.dueAt;
+
+            const overdueBadge = document.getElementById('modalOverdueBadge');
+            if (info.overdueDays > 0) {
+                overdueBadge.textContent = `Quá hạn ${info.overdueDays} ngày`;
+                overdueBadge.classList.remove('d-none');
+            } else {
+                overdueBadge.classList.add('d-none');
+            }
+
+            if (modalStatus) modalStatus.value = 'Returned';
+            if (modalCondition && info.condition) modalCondition.value = info.condition;
+            if (modalNotes) modalNotes.value = '';
+            syncModalRules();
+
+            if (modalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        }
+
+        async function handleQuickScan() {
+            const code = quickScanInput?.value.trim();
+            if (!code) return;
+
+            quickScanFeedback?.classList.add('d-none');
+            const url = new URL('@Url.Action("LookupByBarcode", "Return")', window.location.origin);
+            url.searchParams.set('barcode', code);
+
+            try {
+                const res = await fetch(url.toString());
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    if (quickScanFeedback) {
+                        quickScanFeedback.textContent = data.message || 'Không tìm thấy bản sao đang mượn.';
+                        quickScanFeedback.classList.remove('d-none');
+                    }
+                    return;
+                }
+
+                openReturnModal({
+                    loanItemId: data.loanItemId,
+                    loanCode: data.loanCode,
+                    barcode: data.barcode,
+                    bookTitle: data.bookTitle,
+                    member: `${data.memberFullName} (${data.memberCode})`,
+                    dueAt: data.dueAt,
+                    overdueDays: data.isOverdue ? data.overdueDays : 0,
+                    condition: data.currentCopyCondition
+                });
+            } catch {
+                if (quickScanFeedback) {
+                    quickScanFeedback.textContent = 'Lỗi kết nối khi tra cứu mã vạch.';
+                    quickScanFeedback.classList.remove('d-none');
+                }
+            }
+        }
+
+        function buildUrl(page) {
+            const url = new URL(form.action, window.location.origin);
+            const formData = new FormData(form);
+            for (const [key, value] of formData.entries()) {
+                const trimmed = String(value).trim();
+                if (trimmed !== '') {
+                    url.searchParams.set(key, trimmed);
+                }
+            }
+            if (page && page > 1) {
+                url.searchParams.set('page', String(page));
+            }
+            return url;
+        }
+
+        async function loadBorrowedItems(targetUrl) {
+            if (currentController) currentController.abort();
+            currentController = new AbortController();
+
+            try {
+                const res = await fetch(targetUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: currentController.signal
+                });
+                if (!res.ok) return;
+
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextContainer = doc.getElementById('returnTableContainer');
+                if (nextContainer) {
+                    tableContainer.innerHTML = nextContainer.innerHTML;
+                    window.history.replaceState({}, '', targetUrl.toString());
+                    syncBatchBar();
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Lỗi khi tải danh sách trả sách:', err);
+                }
+            }
+        }
+
+        form?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            loadBorrowedItems(buildUrl(1));
+        });
+
+        keywordInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => loadBorrowedItems(buildUrl(1)), 250);
+        });
+
+        [memberSelect, overdueCheckbox].forEach(el => {
+            el?.addEventListener('change', () => {
+                clearTimeout(debounceTimer);
+                loadBorrowedItems(buildUrl(1));
+            });
+        });
+
+        btnQuickScan?.addEventListener('click', handleQuickScan);
+        quickScanInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleQuickScan();
+            }
+        });
+
+        tableContainer?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-open-return');
+            if (btn) {
+                openReturnModal({
+                    loanItemId: btn.dataset.loanItemId,
+                    loanCode: btn.dataset.loanCode,
+                    barcode: btn.dataset.barcode,
+                    bookTitle: btn.dataset.bookTitle,
+                    member: btn.dataset.member,
+                    dueAt: btn.dataset.dueAt,
+                    overdueDays: parseInt(btn.dataset.overdue || '0', 10),
+                    condition: btn.dataset.condition
+                });
+                return;
+            }
+
+            const pageLink = e.target.closest('.pagination a.page-link');
+            if (pageLink) {
+                e.preventDefault();
+                loadBorrowedItems(new URL(pageLink.href, window.location.origin));
+            }
+        });
+
+        tableContainer?.addEventListener('change', (e) => {
+            if (e.target.id === 'selectAllReturnItems') {
+                const checked = e.target.checked;
+                tableContainer.querySelectorAll('.return-row-checkbox').forEach(cb => {
+                    cb.checked = checked;
+                });
+                syncBatchBar();
+            } else if (e.target.classList.contains('return-row-checkbox')) {
+                syncBatchBar();
+            }
+        });
+
+        batchCondition?.addEventListener('change', () => {
+            if (batchNotes) {
+                batchNotes.required = batchCondition.value === 'Damaged';
+            }
+        });
+
+        modalStatus?.addEventListener('change', syncModalRules);
+        modalCondition?.addEventListener('change', syncModalRules);
+    })();
+</script>

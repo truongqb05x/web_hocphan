@@ -1,0 +1,440 @@
+@model SLib23T1080087.Models.InputModels.BorrowCreateInput
+
+@{
+    ViewData["Title"] = "Lập phiếu mượn sách";
+    var members = ViewBag.Members as IEnumerable<SLib23T1080087.Models.DTOs.MemberDTO>
+                  ?? Enumerable.Empty<SLib23T1080087.Models.DTOs.MemberDTO>();
+    var availableCopies = ViewBag.AvailableCopies as IEnumerable<SLib23T1080087.Models.DTOs.BookCopyDTO>
+                          ?? Enumerable.Empty<SLib23T1080087.Models.DTOs.BookCopyDTO>();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Lập phiếu mượn sách</h3>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    <form asp-action="Create" method="post" id="borrowCreateForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <!-- Cột trái: Thông tin độc giả & Hạn mức -->
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header fw-semibold">
+                        <i class="bi bi-person-vcard me-1"></i> 1. Thông tin độc giả
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Quét / Nhập mã thẻ độc giả</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                                <input type="text"
+                                       id="memberCodeScan"
+                                       class="form-control"
+                                       placeholder="Nhập mã thẻ (VD: DG0001) rồi Enter..." />
+                                <button type="button" id="btnFindMemberCode" class="btn btn-outline-primary">
+                                    Tìm
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MemberId" class="form-label">Hoặc chọn từ danh sách *</label>
+                            <select asp-for="MemberId" id="memberSelect" class="form-select" required>
+                                <option value="">-- Chọn độc giả --</option>
+                                @foreach (var m in members)
+                                {
+                                    <option value="@m.MemberId">@m.MemberCode - @m.FullName (@m.MemberTypeName)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div id="memberSummaryBox" class="border rounded p-3 bg-light d-none mb-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="fw-bold fs-6" id="sumMemberName"></div>
+                                    <div class="small text-muted" id="sumMemberMeta"></div>
+                                </div>
+                                <span id="sumMemberBadge" class="badge"></span>
+                            </div>
+
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    Đang mượn: <strong id="sumActiveCount">0</strong> / <strong id="sumMaxLoans">0</strong>
+                                </div>
+                                <div class="col-6">
+                                    Được mượn thêm: <strong id="sumRemaining" class="text-primary">0</strong> cuốn
+                                </div>
+                                <div class="col-6">
+                                    Hạn mượn chuẩn: <strong id="sumLoanDays">0</strong> ngày
+                                </div>
+                                <div class="col-6">
+                                    Quá hạn: <strong id="sumOverdue">0</strong> cuốn
+                                </div>
+                            </div>
+
+                            <div id="sumBlockAlert" class="alert alert-danger small mt-2 mb-0 d-none"></div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label asp-for="LoanPeriodDays" class="form-label">Số ngày mượn</label>
+                                <input asp-for="LoanPeriodDays"
+                                       id="loanPeriodDaysInput"
+                                       type="number"
+                                       min="1"
+                                       class="form-control"
+                                       placeholder="Theo loại thẻ" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Hạn trả dự kiến</label>
+                                <input type="text"
+                                       id="expectedDueDate"
+                                       class="form-control bg-light"
+                                       readonly />
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label asp-for="Notes" class="form-label">Ghi chú phiếu mượn</label>
+                            <textarea asp-for="Notes" class="form-control" rows="2" maxlength="500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Chọn / Quét bản sao sách -->
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-upc-scan me-1"></i> 2. Danh sách sách mượn
+                        </span>
+                        <span class="badge bg-primary" id="basketCountBadge">0 cuốn</span>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Quét / Nhập mã vạch sách</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-upc"></i></span>
+                                    <input type="text"
+                                           id="barcodeScanInput"
+                                           class="form-control"
+                                           placeholder="Quét mã vạch (VD: BC-000001)..." />
+                                    <button type="button" id="btnAddBarcode" class="btn btn-primary">
+                                        Thêm
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Hoặc chọn nhanh bản sao có sẵn</label>
+                                <div class="input-group">
+                                    <select id="copyDropdownSelect" class="form-select">
+                                        <option value="">-- Chọn bản sao có sẵn --</option>
+                                        @foreach (var copy in availableCopies)
+                                        {
+                                            <option value="@copy.BookCopyId"
+                                                    data-barcode="@copy.Barcode"
+                                                    data-title="@copy.BookTitle"
+                                                    data-location="@(copy.LocationName ?? "Chưa xếp kệ")"
+                                                    data-condition="@copy.CopyCondition">
+                                                @copy.Barcode - @copy.BookTitle
+                                            </option>
+                                        }
+                                    </select>
+                                    <button type="button" id="btnAddDropdownCopy" class="btn btn-outline-primary">
+                                        Thêm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="copyScanFeedback" class="small mb-2 d-none"></div>
+
+                        <div class="table-responsive flex-grow-1">
+                            <table class="table table-bordered align-middle mb-0" id="borrowBasketTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã vạch</th>
+                                        <th>Nhan đề sách</th>
+                                        <th>Vị trí kệ</th>
+                                        <th style="width: 70px;" class="text-center">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="emptyBasketRow">
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            Chưa có bản sao nào trong phiếu mượn. Hãy quét mã vạch hoặc chọn từ danh sách.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="hiddenCopyIdsContainer"></div>
+
+                        <div class="mt-3 d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+                            <button type="submit" id="btnSubmitBorrow" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i> Xác nhận lập phiếu mượn
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    (() => {
+        const memberScan = document.getElementById('memberCodeScan');
+        const btnFindMember = document.getElementById('btnFindMemberCode');
+        const memberSelect = document.getElementById('memberSelect');
+        const summaryBox = document.getElementById('memberSummaryBox');
+        const loanDaysInput = document.getElementById('loanPeriodDaysInput');
+        const expectedDueDate = document.getElementById('expectedDueDate');
+
+        const barcodeInput = document.getElementById('barcodeScanInput');
+        const btnAddBarcode = document.getElementById('btnAddBarcode');
+        const copyDropdown = document.getElementById('copyDropdownSelect');
+        const btnAddDropdown = document.getElementById('btnAddDropdownCopy');
+        const feedbackEl = document.getElementById('copyScanFeedback');
+        const basketTbody = document.querySelector('#borrowBasketTable tbody');
+        const emptyRow = document.getElementById('emptyBasketRow');
+        const hiddenContainer = document.getElementById('hiddenCopyIdsContainer');
+        const basketBadge = document.getElementById('basketCountBadge');
+        const btnSubmit = document.getElementById('btnSubmitBorrow');
+
+        let currentMember = null;
+        const basket = new Map();
+
+        function showFeedback(msg, isError) {
+            if (!feedbackEl) return;
+            if (!msg) {
+                feedbackEl.classList.add('d-none');
+                return;
+            }
+            feedbackEl.textContent = msg;
+            feedbackEl.className = `small mb-2 ${isError ? 'text-danger' : 'text-success'}`;
+        }
+
+        function updateDueDatePreview() {
+            const days = parseInt(loanDaysInput?.value || '0', 10);
+            if (!days || days < 1) {
+                if (expectedDueDate) expectedDueDate.value = '';
+                return;
+            }
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            if (expectedDueDate) expectedDueDate.value = `${dd}/${mm}/${yyyy}`;
+        }
+
+        function renderMemberSummary(data) {
+            currentMember = data;
+            if (!data) {
+                summaryBox?.classList.add('d-none');
+                return;
+            }
+
+            summaryBox?.classList.remove('d-none');
+            document.getElementById('sumMemberName').textContent = `${data.fullName} (${data.memberCode})`;
+            document.getElementById('sumMemberMeta').textContent = `Loại thẻ: ${data.memberTypeName}`;
+            document.getElementById('sumActiveCount').textContent = data.activeBorrowedCount;
+            document.getElementById('sumMaxLoans').textContent = data.maxActiveLoans;
+            document.getElementById('sumRemaining').textContent = data.remainingQuota;
+            document.getElementById('sumLoanDays').textContent = data.loanPeriodDays;
+            document.getElementById('sumOverdue').textContent = data.overdueCount;
+
+            const badge = document.getElementById('sumMemberBadge');
+            badge.textContent = data.canBorrow ? 'Đủ điều kiện' : 'Bị chặn mượn';
+            badge.className = `badge ${data.canBorrow ? 'bg-success' : 'bg-danger'}`;
+
+            const blockAlert = document.getElementById('sumBlockAlert');
+            if (!data.canBorrow && data.blockReason) {
+                blockAlert.textContent = data.blockReason;
+                blockAlert.classList.remove('d-none');
+            } else {
+                blockAlert.classList.add('d-none');
+            }
+
+            if (loanDaysInput) {
+                loanDaysInput.max = data.loanPeriodDays;
+                loanDaysInput.value = data.loanPeriodDays;
+                updateDueDatePreview();
+            }
+
+            if (memberSelect) {
+                memberSelect.value = String(data.memberId);
+            }
+
+            updateSubmitState();
+        }
+
+        async function fetchMember(params) {
+            const url = new URL('@Url.Action("LookupMember", "Borrowing")', window.location.origin);
+            Object.entries(params).forEach(([k, v]) => {
+                if (v) url.searchParams.set(k, v);
+            });
+
+            const res = await fetch(url.toString());
+            if (!res.ok) {
+                renderMemberSummary(null);
+                showFeedback('Không tìm thấy độc giả phù hợp.', true);
+                return;
+            }
+            const data = await res.json();
+            renderMemberSummary(data);
+        }
+
+        function renderBasket() {
+            if (!basketTbody || !hiddenContainer) return;
+            hiddenContainer.innerHTML = '';
+
+            Array.from(basketTbody.querySelectorAll('tr[data-copy-id]')).forEach(tr => tr.remove());
+
+            if (basket.size === 0) {
+                emptyRow?.classList.remove('d-none');
+            } else {
+                emptyRow?.classList.add('d-none');
+                basket.forEach((copy, id) => {
+                    const tr = document.createElement('tr');
+                    tr.dataset.copyId = String(id);
+                    tr.innerHTML = `
+                        <td class="font-monospace fw-semibold">${copy.barcode}</td>
+                        <td>${copy.bookTitle}</td>
+                        <td>${copy.locationName || 'Chưa xếp kệ'}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-copy" data-id="${id}">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </td>`;
+                    basketTbody.appendChild(tr);
+
+                    const hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = 'BookCopyIds';
+                    hidden.value = String(id);
+                    hiddenContainer.appendChild(hidden);
+                });
+            }
+
+            if (basketBadge) basketBadge.textContent = `${basket.size} cuốn`;
+            updateSubmitState();
+        }
+
+        function updateSubmitState() {
+            if (!btnSubmit) return;
+            const canSubmit = currentMember && currentMember.canBorrow && basket.size > 0 && basket.size <= currentMember.remainingQuota;
+            btnSubmit.disabled = !canSubmit;
+        }
+
+        function addCopyToBasket(copy) {
+            if (basket.has(copy.bookCopyId)) {
+                showFeedback(`Bản sao "${copy.barcode}" đã có trong danh sách mượn.`, true);
+                return;
+            }
+
+            if (currentMember && basket.size >= currentMember.remainingQuota) {
+                showFeedback(`Độc giả chỉ được mượn thêm tối đa ${currentMember.remainingQuota} cuốn.`, true);
+                return;
+            }
+
+            basket.set(copy.bookCopyId, copy);
+            renderBasket();
+            showFeedback(`Đã thêm bản sao "${copy.barcode}" (${copy.bookTitle}).`, false);
+        }
+
+        async function scanBarcode() {
+            const code = barcodeInput?.value.trim();
+            if (!code) return;
+
+            const url = new URL('@Url.Action("LookupAvailableCopy", "Borrowing")', window.location.origin);
+            url.searchParams.set('barcode', code);
+
+            try {
+                const res = await fetch(url.toString());
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showFeedback(data.message || 'Không thể thêm bản sao.', true);
+                    return;
+                }
+                addCopyToBasket(data);
+                if (barcodeInput) {
+                    barcodeInput.value = '';
+                    barcodeInput.focus();
+                }
+            } catch {
+                showFeedback('Lỗi kết nối khi tra cứu mã vạch.', true);
+            }
+        }
+
+        memberSelect?.addEventListener('change', () => {
+            const val = memberSelect.value;
+            if (val) fetchMember({ memberId: val });
+            else renderMemberSummary(null);
+        });
+
+        btnFindMember?.addEventListener('click', () => {
+            const code = memberScan?.value.trim();
+            if (code) fetchMember({ memberCode: code });
+        });
+
+        memberScan?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const code = memberScan.value.trim();
+                if (code) fetchMember({ memberCode: code });
+            }
+        });
+
+        loanDaysInput?.addEventListener('input', updateDueDatePreview);
+
+        btnAddBarcode?.addEventListener('click', scanBarcode);
+        barcodeInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                scanBarcode();
+            }
+        });
+
+        btnAddDropdown?.addEventListener('click', () => {
+            const opt = copyDropdown?.selectedOptions[0];
+            if (!opt || !opt.value) return;
+            addCopyToBasket({
+                bookCopyId: parseInt(opt.value, 10),
+                barcode: opt.dataset.barcode,
+                bookTitle: opt.dataset.title,
+                locationName: opt.dataset.location
+            });
+            copyDropdown.value = '';
+        });
+
+        basketTbody?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-remove-copy');
+            if (!btn) return;
+            basket.delete(parseInt(btn.dataset.id, 10));
+            renderBasket();
+        });
+
+        if (memberSelect?.value) {
+            fetchMember({ memberId: memberSelect.value });
+        }
+        renderBasket();
+    })();
+</script>
